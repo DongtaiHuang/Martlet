@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId } from "react";
-import { BookOpen, CarFront, ChevronDown, Club, Coins, Ellipsis, Gamepad2, Map, MessagesSquare, Newspaper, Palette, Store, TrendingUp, type LucideIcon } from "lucide-react";
+import { BookOpen, CarFront, ChevronDown, Club, Coins, Ellipsis, Gamepad2, Map, MapPinned, MessagesSquare, Newspaper, Palette, Store, TrendingUp, type LucideIcon } from "lucide-react";
 import { useMenu } from "./useMenu";
 
 /** Pages without their own tab (issue #119), grouped so they're quick to scan. Your own pages are in the account menu. */
@@ -22,13 +22,14 @@ const sections: { title: string; items: Item[] }[] = [
     { href: "/play/blackjack", label: "Blackjack", icon: Club, tone: "text-emerald-700 dark:text-emerald-300" },
   ] },
   { title: "Campus", items: [
+    { href: "/places", label: "Places", icon: MapPinned, tone: "text-orange-700 dark:text-orange-300" },
     { href: "/news", label: "McGill News", icon: Newspaper, tone: "text-ink-muted" },
     { href: "/guide", label: "Student guide", icon: BookOpen, tone: "text-ink-muted" },
   ] },
 ];
 const allItems = sections.flatMap((section) => section.items);
 
-export const MORE_PATHS = ["/board", "/marketplace", "/creators", "/markets", "/coin", "/play", "/news", "/guide"];
+export const MORE_PATHS = ["/board", "/marketplace", "/creators", "/markets", "/coin", "/play", "/places", "/news", "/guide"];
 
 /**
  * "More" in the nav: a button that opens a short menu of the remaining pages.

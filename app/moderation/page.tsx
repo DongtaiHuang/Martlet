@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { MartletNav } from "@/components/layout/MartletNav";
 import { ModerationActions } from "@/components/board/ModerationActions";
 import { REPORT_REASONS, isModerator, listOpenReports, type ReportReason } from "@/lib/board";
+import { listPendingSuggestions } from "@/lib/places";
+import { SuggestionReview } from "@/components/places/SuggestionReview";
 
 export const metadata: Metadata = { title: "Moderation · McGill Martlet" };
 export const dynamic = "force-dynamic";
@@ -10,7 +12,7 @@ export const dynamic = "force-dynamic";
 /** Moderators only (profiles.is_moderator, set in Supabase). Everyone else gets a 404. */
 export default async function ModerationPage() {
   if (!(await isModerator())) notFound();
-  const reports = await listOpenReports();
+  const [reports, suggestions] = await Promise.all([listOpenReports(), listPendingSuggestions()]);
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
@@ -36,6 +38,14 @@ export default async function ModerationPage() {
               </li>
             ))}
           </ul>
+        )}
+
+        <h2 className="mt-10 text-xl font-extrabold">Place suggestions</h2>
+        <p className="mt-1 text-sm text-ink-muted">Public places students want on the map. Approve real, public spots; decline homes, private addresses and duplicates.</p>
+        {suggestions.length === 0 ? (
+          <p className="mt-4 rounded-xl border border-line bg-surface p-5 text-center text-sm text-ink-muted">No suggestions waiting.</p>
+        ) : (
+          <ul className="mt-4 grid gap-4">{suggestions.map((s) => <SuggestionReview key={s.id} s={s} />)}</ul>
         )}
       </main>
     </div>

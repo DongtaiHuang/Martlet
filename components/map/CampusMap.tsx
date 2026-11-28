@@ -9,6 +9,9 @@ import type { LandmarkSummary } from "@/types/landmark";
 import { PUBLIC_VENUES } from "@/lib/public-venues";
 import { categories, categoryValues } from "@/components/feed/categories";
 import { landmarkMarker, landmarkPopupContent } from "./landmark-markers";
+import { meetupMarker, placeMarker, placePopupContent } from "./pixel-markers";
+import type { Place } from "@/lib/places";
+import { PLACE_KIND_INFO } from "@/lib/place-kinds";
 import { openedLandmark, watchMapAngle } from "./map-achievements";
 import { POPUP_MAX_WIDTH, buildPopup } from "./popup-content";
 import { CAMPUS_CENTER, CAMPUS_MAP_FRAME, MARKER_COLORS, createCampusMap } from "./map-config";
@@ -36,15 +39,18 @@ function popupContent(meetup: MeetupSummary, onOpen: (href: string) => void) {
 }
 
 const NO_LANDMARKS: LandmarkSummary[] = [];
+const NO_PLACES: Place[] = [];
 
 /**
  * `focusId` (from /explore?meetup=<id>) centres the map on that meetup and opens its popup once.
  * `landmarks` (ADR 0009) are shown as tower pins, independent of the category filter.
  */
-export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS }: {
+export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS, places = NO_PLACES }: {
   meetups: MeetupSummary[];
   focusId?: string;
   landmarks?: LandmarkSummary[];
+  /** Places (ADR 0054): food, cafés, parks, museums and activity spots, as pixel badges. */
+  places?: Place[];
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);
@@ -52,13 +58,15 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS }: {
   const markersRef = useRef(new globalThis.Map<string, Marker>());
   const router = useRouter();
   const [active, setActive] = useState<MeetupCategory | "all">("all");
-  const [layer, setLayer] = useState<"all" | "meetups" | "landmarks">("all");
+  const [layer, setLayer] = useState<"all" | "meetups" | "landmarks" | "places">("all");
+  const showMeetups = layer === "all" || layer === "meetups";
 
   const visible = useMemo(() => {
-    if (layer === "landmarks") return [];
+    if (!showMeetups) return [];
     return filterMeetupsByCategory(meetups, active);
-  }, [meetups, active, layer]);
-  const shownLandmarks = useMemo(() => (layer === "meetups" ? NO_LANDMARKS : landmarks), [landmarks, layer]);
+  }, [meetups, active, showMeetups]);
+  const shownLandmarks = useMemo(() => (layer === "all" || layer === "landmarks" ? landmarks : NO_LANDMARKS), [landmarks, layer]);
+  const shownPlaces = useMemo(() => (layer === "all" || layer === "places" ? places : NO_PLACES), [places, layer]);
   const mapped = useMemo(() => visible.filter(hasMeetupCoordinates), [visible]);
   const unmapped = visible.filter((meetup) => !hasMeetupCoordinates(meetup));
   const googlePins = useMemo(() => hasGoogleMaps ? [
@@ -75,7 +83,12 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS }: {
         return landmarkPopupContent(landmark, (href) => router.push(href));
       },
     })),
-  ] : [], [mapped, shownLandmarks, landmarks.length, router]);
+    ...shownPlaces.map((place) => ({
+      id: `place:${place.id}`, title: place.name, latitude: place.latitude, longitude: place.longitude,
+      color: PLACE_KIND_INFO[place.kind].color,
+      content: () => placePopupContent(place, (href) => router.push(href)),
+    })),
+  ] : [], [mapped, shownLandmarks, shownPlaces, landmarks.length, router]);
   const present = useMemo(() => new Set(meetups.flatMap((m) => m.categories)), [meetups]);
   // The Explore map only lists upcoming meetups, so a cancelled/past/unknown id won't be found.
   const focusMissing = Boolean(focusId) && !meetups.some((m) => m.id === focusId);
@@ -93,11 +106,12 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS }: {
     if (!map) return;
     const byId = markersRef.current;
     const markers = mapped.map((meetup) => {
-      const marker = new Marker({ color: MARKER_COLORS[meetup.category] })
+      // A round pixel badge for the meetup's category (ADR 0054).
+      const { element, height } = meetupMarker(meetup.category, MARKER_COLORS[meetup.category], `${meetup.title} at ${meetup.location_name}`);
+      const marker = new Marker({ element, anchor: "bottom" })
         .setLngLat([meetup.longitude, meetup.latitude])
-        .setPopup(new Popup({ offset: 24, maxWidth: POPUP_MAX_WIDTH }).setDOMContent(popupContent(meetup, (href) => router.push(href))))
+        .setPopup(new Popup({ offset: height + 2, maxWidth: POPUP_MAX_WIDTH }).setDOMContent(popupContent(meetup, (href) => router.push(href))))
         .addTo(map);
-      marker.getElement().setAttribute("aria-label", `${meetup.title} at ${meetup.location_name}`);
       byId.set(meetup.id, marker);
       return marker;
     });
@@ -119,6 +133,19 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS }: {
     });
     return () => markers.forEach((m) => m.remove());
   }, [shownLandmarks, landmarks.length, router]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const markers = shownPlaces.map((place) => {
+      const { element, height } = placeMarker(place);
+      return new Marker({ element, anchor: "bottom" })
+        .setLngLat([place.longitude, place.latitude])
+        .setPopup(new Popup({ offset: height + 2, maxWidth: POPUP_MAX_WIDTH }).setDOMContent(placePopupContent(place, (href) => router.push(href))))
+        .addTo(map);
+    });
+    return () => markers.forEach((m) => m.remove());
+  }, [shownPlaces, router]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -151,12 +178,13 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS }: {
           That meetup isn’t on the map anymore. It may have been cancelled or already started.
         </p>
       )}
-      {landmarks.length > 0 && (
-        <div role="group" aria-label="Show on map" className="mb-3 inline-flex w-full max-w-md rounded-2xl border border-line bg-surface p-1 shadow-sm sm:w-auto">
+      {(landmarks.length > 0 || places.length > 0) && (
+        <div role="group" aria-label="Show on map" className="mb-3 grid w-full grid-cols-2 gap-1 rounded-2xl border border-line bg-surface p-1 shadow-sm sm:inline-flex sm:w-auto">
           {([
-            ["all", `All (${meetups.length + landmarks.length})`],
+            ["all", `All (${meetups.length + landmarks.length + places.length})`],
             ["meetups", `Meetups (${meetups.length})`],
             ["landmarks", `Landmarks (${landmarks.length})`],
+            ["places", `Places (${places.length})`],
           ] as const).map(([value, label]) => (
             <button
               key={value}
@@ -170,7 +198,7 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS }: {
           ))}
         </div>
       )}
-      {layer !== "landmarks" && (
+      {showMeetups && (
         <div role="group" aria-label="Filter meetups by category" className="mb-4 flex flex-wrap gap-2">
           <button type="button" aria-pressed={active === "all"} onClick={() => setActive("all")} className={`${chip} ${chipState(active === "all")}`}>
             All categories
@@ -200,7 +228,7 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS }: {
           </ul>
         </section>
       )}
-      {layer !== "landmarks" && visible.length === 0 && <p className="mt-3 text-sm text-ink-muted">No upcoming meetups in this category.</p>}
+      {showMeetups && visible.length === 0 && <p className="mt-3 text-sm text-ink-muted">No upcoming meetups in this category.</p>}
     </div>
   );
 }
