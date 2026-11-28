@@ -28,7 +28,7 @@ export function useHandheld(active: boolean) {
     const root = document.documentElement;
     const before = root.style.overflow;
     root.style.overflow = "hidden";
-    root.dataset.handheld = "";
+    root.dataset.handheld = ""; // the floating Marty steps aside (globals.css)
     return () => { root.style.overflow = before; delete root.dataset.handheld; };
   }, [on]);
   return on;
@@ -72,14 +72,6 @@ export function Gamepad({ onChange, a, b, title, always = false, handheld = fals
   const dirs = useRef(new Set<Dir>());
   const shown = touch || always;
 
-  // While a gamepad is on screen, the floating Marty steps aside (globals.css) so he doesn't
-  // sit on the D-pad.
-  useEffect(() => {
-    if (!shown) return;
-    const root = document.documentElement;
-    root.dataset.gamepad = "";
-    return () => { delete root.dataset.gamepad; };
-  }, [shown]);
 
   const set = useCallback((control: PadControl, on: boolean) => {
     setPressed((prev) => {
