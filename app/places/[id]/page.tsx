@@ -6,6 +6,8 @@ import { MartletNav } from "@/components/layout/MartletNav";
 import { MeetupLocationMap } from "@/components/map/MeetupLocationMap";
 import { PixelSprite } from "@/components/pixel/PixelSprite";
 import { FavoriteButton } from "@/components/places/FavoriteButton";
+import { LocationEditor } from "@/components/moderation/LocationEditor";
+import { isModerator } from "@/lib/board";
 import { placePinSprite } from "@/lib/pixel/pins";
 import { PLACE_KIND_INFO } from "@/lib/place-kinds";
 import { getPlace } from "@/lib/places";
@@ -56,6 +58,12 @@ export default async function PlacePage({ params }: { params: Promise<{ id: stri
           <section aria-label="Where it is" className="mt-5">
             <MeetupLocationMap placeKind={place.kind} locationName={place.name} latitude={place.latitude} longitude={place.longitude} showMeAndPlace />
           </section>
+          {signedIn && (await isModerator().catch(() => false)) && (
+            <LocationEditor type="place" initial={{
+              id: place.id, name: place.name, kind: place.kind, description: place.description, address: place.address,
+              latitude: place.latitude, longitude: place.longitude,
+            }} />
+          )}
         </article>
       </main>
     </div>
