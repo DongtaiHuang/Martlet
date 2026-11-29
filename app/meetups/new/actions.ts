@@ -7,6 +7,7 @@ import { createMeetup, MeetupValidationError } from "@/lib/meetups";
 import { parseMeetupForm, placeIdOf, type MeetupFormState } from "@/lib/meetup-form";
 import { getPlace } from "@/lib/places";
 import { notifyMeetupCreated } from "@/lib/notifications";
+import { recordAchievement } from "@/lib/achievements";
 
 export type CreateState = MeetupFormState;
 
@@ -23,6 +24,9 @@ export async function submitMeetup(_previous: CreateState, formData: FormData): 
 
     const meetup = await createMeetup(parsed.input);
     id = meetup.id;
+    // ADR 0061: a long session, or a meetup at one of the Places. Best effort, like notifications.
+    if ((parsed.input.duration_minutes ?? 0) >= 360) await recordAchievement("marathon").catch(() => null);
+    if (parsed.input.place_id) await recordAchievement("regular-spot").catch(() => null);
     // Notifications are best-effort: a failure never blocks creation (ADR 0021).
     try {
       await notifyMeetupCreated(id);

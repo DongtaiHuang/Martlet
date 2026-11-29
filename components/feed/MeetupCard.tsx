@@ -64,7 +64,7 @@ export function MeetupCard({ meetup, viewerId = null }: MeetupCardProps) {
       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line-soft pt-3">
         {viewerId ? (
           <div className="flex flex-wrap gap-2">
-            <PeckButton meetupId={meetup.id} active={meetup.has_pecked} count={meetup.attendee_count} disabled={isHost} />
+            <PeckButton meetupId={meetup.id} active={meetup.has_pecked} count={meetup.attendee_count} disabled={isHost} startsAt={meetup.starts_at} />
             <FlapButton meetupId={meetup.id} active={meetup.has_flapped} count={meetup.flap_count} />
           </div>
         ) : (

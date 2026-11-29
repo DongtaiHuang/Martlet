@@ -29,6 +29,32 @@ export interface ActivityCounts {
   /** Marketplace (ADR 0040): the student's listings and how many are sold. */
   listingsPosted: number;
   listingsSold: number;
+  /** Landmark sets (ADR 0061): how many of each set the student unlocked. */
+  jeanDrapeau?: number;
+  oldPort?: number;
+  neighbours?: number;
+  ring?: number;
+  /** Places (ADR 0054): favourites by kind and suggestions that made it onto the map. */
+  favoriteFood?: number;
+  favoriteCafes?: number;
+  approvedSuggestions?: number;
+}
+
+/** The landmark sets behind the set achievements. */
+export const LANDMARK_SETS = {
+  jeanDrapeau: ["la-ronde", "casino-de-montreal", "expo-67"],
+  oldPort: ["old-port", "old-port-clock-tower", "grande-roue-montreal"],
+  neighbours: ["udem-roger-gaudry", "polytechnique-montreal"],
+  ring: ["the-ring"],
+} as const;
+
+/** How many landmarks of each set are in `unlocked`. */
+export function landmarkSetCounts(unlocked: ReadonlySet<string>) {
+  const count = (ids: readonly string[]) => ids.filter((id) => unlocked.has(id)).length;
+  return {
+    jeanDrapeau: count(LANDMARK_SETS.jeanDrapeau), oldPort: count(LANDMARK_SETS.oldPort),
+    neighbours: count(LANDMARK_SETS.neighbours), ring: count(LANDMARK_SETS.ring),
+  };
 }
 
 export type ActivityProgress = Partial<Record<AchievementId, { current: number; target: number }>>;
@@ -56,6 +82,14 @@ export const ACTIVITY_LADDERS: readonly Ladder[] = [
   { id: "commissioned", target: () => 1, current: (c) => c.requestsAccepted },
   { id: "market-day", target: () => 1, current: (c) => c.listingsPosted },
   { id: "sold", target: () => 1, current: (c) => c.listingsSold },
+  { id: "island-hopper", target: () => LANDMARK_SETS.jeanDrapeau.length, current: (c) => c.jeanDrapeau ?? 0 },
+  { id: "old-port-regular", target: () => LANDMARK_SETS.oldPort.length, current: (c) => c.oldPort ?? 0 },
+  { id: "over-the-mountain", target: () => LANDMARK_SETS.neighbours.length, current: (c) => c.neighbours ?? 0 },
+  { id: "ring-bearer", target: () => 1, current: (c) => c.ring ?? 0 },
+  { id: "foodie", target: () => 5, current: (c) => c.favoriteFood ?? 0 },
+  { id: "cafe-crawler", target: () => 3, current: (c) => c.favoriteCafes ?? 0 },
+  { id: "scout", target: () => 1, current: (c) => c.approvedSuggestions ?? 0 },
+  { id: "cartographer", target: () => 3, current: (c) => c.approvedSuggestions ?? 0 },
 ];
 
 /** Catalogue ids whose ladder the counts already satisfy (candidates to earn). */

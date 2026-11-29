@@ -135,7 +135,7 @@ function World({ engine, trackId, phase, paint, onHud, onFinish, mapRef, buildin
           if (d > n / 2) d -= n;
           if (d < -n / 2) d += n;
           lap.current.progress += d;
-          if (lap.current.progress >= n * 0.97) void earn("round-the-block");
+          if (lap.current.progress >= n * 0.97) void earn(trackId === "campus" ? "campus-cruiser" : "round-the-block");
         }
         lap.current.last = near.index;
       }
@@ -406,6 +406,8 @@ export default function DriftGame({ signedIn }: { signedIn: boolean }) {
     go("done");
     const score = engine.final();
     setResult({ score, saved: null });
+    // Ahead of the ghost you were racing at the end (ADR 0050).
+    if (ghost && score > ghost.score) void earn("ghost-buster");
     if (racing.current) {
       const path = [...recordRef.current, ...encodeSample(engine.car.x, engine.car.z, engine.car.heading, score)];
       setRaceFinish(await finishRaceAction(score, path));
@@ -424,6 +426,14 @@ export default function DriftGame({ signedIn }: { signedIn: boolean }) {
       if (saved === "new-best") void driftGhostsAction(trackId).then(setGhosts);
     }
   }
+
+  // A live race you won outright against at least one friend with a score (ADR 0061).
+  useEffect(() => {
+    if (!room || room.status !== "done" || !inRace) return;
+    const scored = room.players.filter((p) => p.score !== null);
+    const me = scored.find((p) => p.me);
+    if (me && scored.length >= 2 && scored.every((p) => p.me || (p.score ?? 0) < (me.score ?? 0))) void earn("photo-finish");
+  }, [room, inRace]);
 
   // Everyone's run starts at the same server time.
   async function raceStart(startsAt: string) {

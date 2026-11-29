@@ -5,6 +5,7 @@ import { MCGILL_FACTS } from "@/lib/mcgill-facts";
 import { MARTY_TIPS } from "@/lib/marty-tips";
 import { FlyingMartletSprite } from "./FlyingMartletSprite";
 import { MARTY_TOUR_EVENT } from "./MartyTour";
+import { earn } from "@/components/achievements/earn";
 import { MartletNest, MartletZzz } from "./MartletNest";
 import { martletHopGroup, type HopDirection } from "./martlet-hops";
 
@@ -338,8 +339,25 @@ export function FlyingMartlet() {
     hops.current.forEach((animation) => animation.pause());
   }
 
+  // Seven quick taps: Marty does a barrel roll (ADR 0061).
+  const taps = useRef<number[]>([]);
+  function countTap() {
+    const now = Date.now();
+    taps.current = [...taps.current.filter((t) => now - t < 3000), now];
+    if (taps.current.length < 7) return;
+    taps.current = [];
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      birdRef.current?.querySelector("svg")?.animate(
+        [{ transform: "rotate(0deg)" }, { transform: "rotate(720deg) scale(1.2)" }, { transform: "rotate(720deg)" }],
+        { duration: 900, easing: "ease-in-out" },
+      );
+    }
+    void earn("dizzy-marty");
+  }
+
   function turn(event: MouseEvent<HTMLButtonElement>) {
     if (event.detail > 0 && dragged.current) return;
+    countTap();
     // Away from the edges a tap or click asks for (another) tip; touch has no hover.
     if (!atEdge) {
       showTip(event.currentTarget, true);

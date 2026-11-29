@@ -64,3 +64,15 @@ test("creator and marketplace ladders", () => {
     ["commissioned", "gallery", "market-day", "open-studio", "patron", "sold"],
   );
 });
+
+test("landmark sets, favourites and approved suggestions earn their ladders (ADR 0061)", async () => {
+  const { landmarkSetCounts } = await import("../lib/activity-achievements.ts");
+  const sets = landmarkSetCounts(new Set(["la-ronde", "casino-de-montreal", "expo-67", "the-ring", "old-port"]));
+  assert.deepEqual(sets, { jeanDrapeau: 3, oldPort: 1, neighbours: 0, ring: 1 });
+  const earned = satisfiedActivityAchievements({ ...zero, ...sets, favoriteFood: 5, favoriteCafes: 2, approvedSuggestions: 1 }).sort();
+  assert.deepEqual(earned, ["foodie", "island-hopper", "ring-bearer", "scout"]);
+});
+
+test("missing new counts earn nothing rather than everything", () => {
+  assert.deepEqual(satisfiedActivityAchievements(zero), []);
+});
