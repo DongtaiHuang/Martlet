@@ -9,12 +9,15 @@ import { listMyCourses, searchCourses } from "@/lib/courses";
 import { findCampusLocationForMeetup } from "@/lib/locations";
 import { getMeetup } from "@/lib/meetups";
 import { OTHER_LOCATION } from "@/lib/public-venues";
+import { PLACE_PREFIX } from "@/lib/meetup-form";
+import { listPlaces } from "@/lib/places";
 import type { MeetupSummary } from "@/types/meetup";
 
 export const dynamic = "force-dynamic";
 
 /** Map a saved meetup back to the form's location choice. */
 function locationChoice(m: MeetupSummary): { locationId: string; customLocation: string } {
+  if (m.place_id) return { locationId: `${PLACE_PREFIX}${m.place_id}`, customLocation: "" };
   const campus = findCampusLocationForMeetup(m);
   if (campus) return { locationId: campus.id, customLocation: "" };
   // Custom spots and older public-venue meetups are edited as "Other" text.
@@ -42,6 +45,7 @@ export default async function EditMeetupPage({ params }: { params: Promise<{ id:
 
   let initial: MeetupFormInitial | null = null;
   let myCourses: Course[] = [];
+  const places = editable ? await listPlaces() : [];
   if (editable) {
     [myCourses, initial] = await Promise.all([
       listMyCourses().catch(() => []),
@@ -65,7 +69,7 @@ export default async function EditMeetupPage({ params }: { params: Promise<{ id:
         {editable && initial ? (
           <>
             <p className="mt-2 text-ink-muted">People who are going get a notification if you change the time or place.</p>
-            <div className="mt-6"><MeetupForm myCourses={myCourses} edit={{ meetupId: meetup.id, initial }} /></div>
+            <div className="mt-6"><MeetupForm myCourses={myCourses} places={places} edit={{ meetupId: meetup.id, initial }} /></div>
           </>
         ) : (
           <p role="alert" className="mt-6 flex items-start gap-3 rounded-2xl border border-line bg-surface p-5 text-ink-2">

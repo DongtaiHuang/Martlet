@@ -18,13 +18,15 @@ export interface Meetup {
   created_at: string;
   /** McGill course for study meetups, e.g. "COMP 202" (issue #25). Null or absent otherwise. */
   course_code?: string | null;
+  /** The place it's at (ADR 0055), when it was set at one. */
+  place_id?: string | null;
 }
 
 export type CreateMeetupInput = Pick<
   Meetup,
   "title" | "description" | "categories" | "location_name" |
   "latitude" | "longitude" | "starts_at" | "course_code"
-> & { public_venue_id?: string; location_type?: "catalog" | "custom" };
+> & { public_venue_id?: string; place_id?: string; location_type?: "catalog" | "custom" };
 
 export interface MeetupSummary extends Meetup {
   host_display_name: string;

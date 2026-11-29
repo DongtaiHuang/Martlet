@@ -53,7 +53,7 @@ function LocationPhoto({ location }: { location: CampusLocation }) {
  * Photo of a campus location next to its map. Used when creating or editing a meetup and on
  * the meetup's page, so both show the place the same way. `category` colours the map pin.
  */
-export function LocationPreview({ location, category }: { location: CampusLocation & { address?: string }; category?: MeetupCategory }) {
+export function LocationPreview({ location, category, showMeAndPlace = false }: { location: CampusLocation & { address?: string }; category?: MeetupCategory; showMeAndPlace?: boolean }) {
   return (
     <section aria-label="Location preview" className="min-w-0 space-y-3 rounded-2xl border border-line bg-canvas p-3">
       <div className="px-1">
@@ -62,7 +62,7 @@ export function LocationPreview({ location, category }: { location: CampusLocati
       </div>
       <div className="grid min-w-0 gap-3 md:grid-cols-2">
         <LocationPhoto key={location.id} location={location} />
-        <MeetupLocationMap category={category} locationName={location.name} latitude={location.latitude} longitude={location.longitude} />
+        <MeetupLocationMap category={category} locationName={location.name} latitude={location.latitude} longitude={location.longitude} showMeAndPlace={showMeAndPlace} />
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Navigation } from "lucide-react";
+import { ArrowLeft, CalendarPlus, Navigation } from "lucide-react";
 import { MartletNav } from "@/components/layout/MartletNav";
 import { MeetupLocationMap } from "@/components/map/MeetupLocationMap";
 import { PixelSprite } from "@/components/pixel/PixelSprite";
@@ -44,6 +44,10 @@ export default async function PlacePage({ params }: { params: Promise<{ id: stri
           {place.description && <p className="mt-4 text-ink-2">{place.description}</p>}
           <div className="mt-5 flex flex-wrap gap-2">
             {signedIn && <FavoriteButton id={place.id} name={place.name} initial={place.favorite} />}
+            <Link href={`/meetups/new?place=${encodeURIComponent(place.id)}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-bold text-on-brand hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+              <CalendarPlus aria-hidden="true" size={16} /> Host a meetup here
+            </Link>
             <a href={directions} target="_blank" rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong px-4 text-sm font-bold text-ink-2 hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
               <Navigation aria-hidden="true" size={16} /> Directions <span className="sr-only">(opens your maps app)</span>

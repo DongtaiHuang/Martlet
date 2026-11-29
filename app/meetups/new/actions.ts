@@ -4,13 +4,16 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getMeetupViewer } from "@/components/forms/meetup-viewer";
 import { createMeetup, MeetupValidationError } from "@/lib/meetups";
-import { parseMeetupForm, type MeetupFormState } from "@/lib/meetup-form";
+import { parseMeetupForm, placeIdOf, type MeetupFormState } from "@/lib/meetup-form";
+import { getPlace } from "@/lib/places";
 import { notifyMeetupCreated } from "@/lib/notifications";
 
 export type CreateState = MeetupFormState;
 
 export async function submitMeetup(_previous: CreateState, formData: FormData): Promise<CreateState> {
-  const parsed = parseMeetupForm(formData);
+  // A place (ADR 0055) comes from the database, never from the browser's name or coordinates.
+  const placeId = placeIdOf(String(formData.get("location") ?? ""));
+  const parsed = parseMeetupForm(formData, placeId ? await getPlace(placeId).catch(() => null) : null);
   if (!parsed.ok) return parsed.state;
   let id: string;
   try {

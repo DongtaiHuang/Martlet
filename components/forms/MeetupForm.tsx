@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Map as MapIcon } from "lucide-react";
 import { submitMeetup, type CreateState } from "@/app/meetups/new/actions";
 import { submitMeetupEdit } from "@/app/meetups/[id]/edit/actions";
 import { MeetupCoursePicker } from "@/components/courses/MeetupCoursePicker";
@@ -14,6 +14,10 @@ import { CAMPUS_LOCATIONS, getCampusLocation } from "@/lib/locations";
 import { CUSTOM_LOCATION_MAX, UNMAPPED_LOCATION_NOTE } from "@/lib/meetup-location";
 import { OTHER_LOCATION } from "@/lib/public-venues";
 import { LocationPreview } from "./LocationPreview";
+import { LocationPickerMap, type PickablePlace } from "./LocationPickerMap";
+import { PLACE_PREFIX, placeIdOf } from "@/lib/meetup-form";
+import { PLACE_KINDS, PLACE_KIND_INFO } from "@/lib/place-kinds";
+import { MeetupLocationMap } from "@/components/map/MeetupLocationMap";
 import { GooglePlaceSearch } from "./GooglePlaceSearch";
 import { hasGoogleMaps } from "@/lib/google-maps";
 
@@ -36,7 +40,11 @@ export interface MeetupFormInitial {
 }
 
 /** `preset` pre-fills a new meetup, e.g. from a Campus Board skill post (issue #118). */
-export function MeetupForm({ myCourses = [], edit, preset }: { myCourses?: Course[]; edit?: { meetupId: string; initial: MeetupFormInitial }; preset?: { title?: string; categories?: MeetupCategory[] } }) {
+export function MeetupForm({ myCourses = [], edit, preset, places = [] }: {
+  myCourses?: Course[]; edit?: { meetupId: string; initial: MeetupFormInitial }; preset?: { title?: string; categories?: MeetupCategory[]; location?: string };
+  /** Approved places (ADR 0055), offered next to campus locations. */
+  places?: PickablePlace[];
+}) {
   const action = useMemo(() => (edit ? submitMeetupEdit.bind(null, edit.meetupId) : submitMeetup), [edit]);
   const [state, dispatch, pending] = useActionState(action, {});
   const initial = edit?.initial;
@@ -50,11 +58,13 @@ export function MeetupForm({ myCourses = [], edit, preset }: { myCourses?: Cours
 
   const { minimum, refreshMinimum } = useFutureLocalTime();
   const [timeError, setTimeError] = useState(false);
-  const [locationId, setLocationId] = useState(initial?.locationId ?? "");
+  const [locationId, setLocationId] = useState(initial?.locationId ?? preset?.location ?? "");
   const [customLocation, setCustomLocation] = useState(initial?.customLocation ?? "");
   const [showPlaceSearch, setShowPlaceSearch] = useState(false);
+  const [showMap, setShowMap] = useState(false);
   const offCampus = locationId === OTHER_LOCATION;
   const location = getCampusLocation(locationId);
+  const chosenPlace = places.find((p) => p.id === placeIdOf(locationId));
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -98,10 +108,29 @@ export function MeetupForm({ myCourses = [], edit, preset }: { myCourses?: Cours
           <label htmlFor="location" className="font-semibold">Meetup location</label>
           <select id="location" name="location" required value={locationId} onChange={(event) => setLocationId(event.target.value)} className={fieldStyle} {...fieldErrorProps("location")}>
             <option value="" disabled>Choose a location</option>
-            {CAMPUS_LOCATIONS.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-            <option value={OTHER_LOCATION}>Other — Outside McGill Campus</option>
+            <optgroup label="McGill campus">
+              {CAMPUS_LOCATIONS.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+            </optgroup>
+            {PLACE_KINDS.map((kind) => {
+              const inKind = places.filter((p) => p.kind === kind);
+              return inKind.length > 0 && (
+                <optgroup key={kind} label={PLACE_KIND_INFO[kind].plural}>
+                  {inKind.map((p) => <option key={p.id} value={`${PLACE_PREFIX}${p.id}`}>{p.name}</option>)}
+                </optgroup>
+              );
+            })}
+            <option value={OTHER_LOCATION}>Other: describe a public spot (no map pin)</option>
           </select>
           <FieldError name="location" fields={state.fields} />
+          <button type="button" aria-expanded={showMap} onClick={() => setShowMap(!showMap)}
+            className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong px-3 text-sm font-bold text-ink-2 hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+            <MapIcon aria-hidden="true" size={16} /> {showMap ? "Hide the map" : "Pick on the map"}
+          </button>
+          {showMap && (
+            <div className="mt-2">
+              <LocationPickerMap places={places} value={locationId} onPick={setLocationId} />
+            </div>
+          )}
         </div>
         {offCampus && (
           <div className="min-w-0">
@@ -130,6 +159,12 @@ export function MeetupForm({ myCourses = [], edit, preset }: { myCourses?: Cours
           </div>
         )}
         {location && <LocationPreview location={location} category={categories[0]} />}
+        {chosenPlace && (
+          <section aria-label="Location preview" className="min-w-0 space-y-2 rounded-2xl border border-line bg-canvas p-3">
+            <h2 className="px-1 font-semibold">{chosenPlace.name} <span className="font-normal text-ink-muted">· {PLACE_KIND_INFO[chosenPlace.kind].label}</span></h2>
+            <MeetupLocationMap placeKind={chosenPlace.kind} locationName={chosenPlace.name} latitude={chosenPlace.latitude} longitude={chosenPlace.longitude} />
+          </section>
+        )}
         {categories.includes("study") && <MeetupCoursePicker myCourses={myCourses} initialCourse={initialCourse} error={state.fields?.course_code?.[0]} />}
         <div>
           <label htmlFor="startsAt" className="font-semibold">Start date and time</label>
