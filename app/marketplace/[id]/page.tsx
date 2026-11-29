@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock, MapPin, MessagesSquare, ShieldCheck, UserRound } from "lucide-react";
 import { ReportButton } from "@/components/board/BoardControls";
+import { MeetupLocationMap } from "@/components/map/MeetupLocationMap";
+import { getCampusLocation } from "@/lib/locations";
 import { MartletNav } from "@/components/layout/MartletNav";
 import { MessageThread, SellerControls } from "@/components/marketplace/ListingControls";
 import { StatusBadge } from "@/components/marketplace/ListingCard";
@@ -80,6 +82,15 @@ export default async function ListingPage({ params, searchParams }: { params: Pr
               <div><dt className="flex items-center gap-1.5 font-bold"><Clock aria-hidden="true" size={16} className="text-brand-ink" /> Listed</dt><dd className="text-ink-2">{expired ? "Expired" : `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`}</dd></div>
             </dl>
 
+            {(() => {
+              // Where to meet, with "Show me and <spot>" (position stays in the browser, ADR 0008).
+              const spot = getCampusLocation(listing.meet_location_id);
+              return spot && (
+                <section aria-label="Where to meet" className="mt-4">
+                  <MeetupLocationMap color="#a6192e" locationName={spot.name} latitude={spot.latitude} longitude={spot.longitude} showMeAndPlace />
+                </section>
+              );
+            })()}
             {listing.description && <p className="mt-5 leading-7 whitespace-pre-wrap text-ink-2 [overflow-wrap:anywhere]">{listing.description}</p>}
             {listing.status === "hidden" && listing.is_mine && <p className="mt-4 rounded-xl border border-warn-line bg-warn-soft p-3 text-sm text-warn-ink">Several students reported this listing, so it’s hidden until a moderator reviews it.</p>}
             {listing.is_mine && <SellerControls id={listing.id} status={listing.status} canRenew={canRenew && (listing.status === "active" || listing.status === "reserved")} />}

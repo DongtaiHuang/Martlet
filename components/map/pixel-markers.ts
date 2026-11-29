@@ -2,7 +2,7 @@
 // for meetups (lib/pixel/pins.ts). Use with `new Marker({ element, anchor: "bottom" })`.
 // Static markup only: spriteSvg emits constant colours and numbers, names go in via attributes.
 import { meetupPinSprite, type MeetupPinCategory } from "@/lib/pixel/pins";
-import { placePinSprite } from "@/lib/pixel/pins";
+import { campusPinSprite, placePinSprite } from "@/lib/pixel/pins";
 import { spriteSvg, type Sprite } from "@/lib/pixel/sprite";
 import { PLACE_KIND_INFO, type PlaceKind } from "@/lib/place-kinds";
 import { buildPopup } from "./popup-content";
@@ -23,6 +23,10 @@ function element(sprite: Sprite, label: string) {
 
 export function placeMarker(place: { name: string; kind: PlaceKind }) {
   return element(placePinSprite(place.kind), `${PLACE_KIND_INFO[place.kind].label}: ${place.name}`);
+}
+
+export function campusMarker(name: string) {
+  return element(campusPinSprite(), `McGill campus: ${name}`);
 }
 
 export function meetupMarker(category: MeetupPinCategory, color: string, label: string) {

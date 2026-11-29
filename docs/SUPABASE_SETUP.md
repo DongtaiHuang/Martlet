@@ -64,6 +64,7 @@ In **SQL Editor**, paste and run each file once, in this order. It's filename or
 | 40 | `036_drift_tracks.sql` | Drift tracks: `track` on scores, runs and ghosts; per-track leaderboard and ghosts; old signatures mean the street loop (ADR 0052) | After `034`. Apply before deploying the app with tracks. Safe to re-run |
 | 41 | `037_drift_races.sql` | Drift live races: `drift_rooms`, `drift_room_players`, room and result functions, and RLS on `realtime.messages` for the private `drift-room:<code>` channels (ADR 0053) | After `035` and `036`. Apply before deploying the app with races. Safe to re-run |
 | 42 | `038_places.sql` | Places: `places` (seeded with 36 spots), private `place_favorites`, `place_suggestions` with `suggest_place` and moderator `review_place_suggestion` / `set_place_hidden`, and a `place_suggestion` notification kind (ADR 0054) | After `029` and `017`. Apply before deploying the app with Places. Safe to re-run |
+| 43 | `039_meetup_places.sql` | Meetups at places: `meetups.place_id` with an exact-match key to `places`, rebuilt campus key columns, one-catalog check, and `update_my_meetup` with the place (ADR 0055) | After `038`. **Apply before deploying**: the app reads `meetups.place_id`. Safe to re-run |
 
 **Production:** take a backup first, then have the database owner apply only the migrations that are missing. Check which ones are installed with the read-only queries in [DEPLOYMENT.md](DEPLOYMENT.md#supabase-readiness).
 

@@ -53,6 +53,8 @@ const createMeetupSchema = z.object({
   longitude: z.number("Choose a meetup location.").nullable(),
   location_type: z.enum(["catalog", "custom"]).optional(),
   public_venue_id: z.string().min(1).optional(),
+  // A place (ADR 0055): the caller looked it up on the server; the database key checks it matches.
+  place_id: z.string().regex(/^[a-z0-9-]{2,60}$/).optional(),
   starts_at: z.string("Choose a start time.").min(1, "Choose a start time."),
   course_code: z.string().regex(COURSE_CODE_PATTERN, "Choose a course from the list.").nullish(),
 });
@@ -78,12 +80,16 @@ export function validateCreateMeetupInput(
   let location: CampusLocation | undefined;
   if (custom) {
     if (!isCustomLocationText(data.location_name)) errors.location_name = CUSTOM_LOCATION_ERROR;
-    if (data.latitude !== null || data.longitude !== null || data.public_venue_id !== undefined) {
+    if (data.latitude !== null || data.longitude !== null || data.public_venue_id !== undefined || data.place_id !== undefined) {
       errors.form = "Custom meeting spots must use text only.";
     }
   } else {
     const { location_name: name, latitude, longitude } = data;
-    if (latitude !== null && longitude !== null) {
+    if (data.place_id !== undefined && data.public_venue_id !== undefined) {
+      errors.form = "Choose one location.";
+    } else if (data.place_id !== undefined && latitude !== null && longitude !== null) {
+      location = { id: data.place_id, name, latitude, longitude };
+    } else if (latitude !== null && longitude !== null) {
       location = data.public_venue_id === undefined
         ? findApprovedLocation(name, latitude, longitude)
         : venue && matchesLocation(venue, name, latitude, longitude) ? venue : undefined;
@@ -108,6 +114,7 @@ export function validateCreateMeetupInput(
     value: {
       ...(custom ? { location_type: "custom" as const } : {}),
       ...(venue ? { public_venue_id: venue.id } : {}),
+      ...(data.place_id !== undefined && !custom ? { place_id: data.place_id } : {}),
       title: data.title,
       description: data.description,
       category: data.categories[0],

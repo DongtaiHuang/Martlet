@@ -3,13 +3,15 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getMeetupViewer } from "@/components/forms/meetup-viewer";
-import { parseMeetupForm, type MeetupFormState } from "@/lib/meetup-form";
+import { parseMeetupForm, placeIdOf, type MeetupFormState } from "@/lib/meetup-form";
+import { getPlace } from "@/lib/places";
 import { MeetupLockedError, MeetupNotFoundError, MeetupValidationError, updateMeetup } from "@/lib/meetups";
 import { AuthRequiredError } from "@/lib/supabase/auth";
 
 /** Save edits to a meetup the signed-in user hosts (issue #73). Bound to the meetup id by the page. */
 export async function submitMeetupEdit(id: string, _previous: MeetupFormState, formData: FormData): Promise<MeetupFormState> {
-  const parsed = parseMeetupForm(formData);
+  const placeId = placeIdOf(String(formData.get("location") ?? ""));
+  const parsed = parseMeetupForm(formData, placeId ? await getPlace(placeId).catch(() => null) : null);
   if (!parsed.ok) return parsed.state;
 
   try {

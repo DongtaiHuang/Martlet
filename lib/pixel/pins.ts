@@ -20,6 +20,7 @@ const GLYPHS = {
   ball: ["..GGGG..", ".GDGGDG.", "GGGDDGGG", "GGDGGDGG", "GGDGGDGG", "GGGDDGGG", ".GDGGDG.", "..GGGG.."],
   gamepad: ["........", ".GGGGGG.", "GGDGGGGG", "GDDDGGDG", "GGDGGDGG", "GGGGGGGG", "GG....GG", "........"],
   bulb: ["..GGGG..", ".GGGGGG.", ".GGGGGG.", ".GGGGGG.", "..GGGG..", "..DDDD..", "..DDDD..", "...DD..."],
+  cap: ["........", "...GG...", ".GGGGGG.", "GGGGGGGG", ".GGGGGDD", "..GGGG.D", "..GGGG.D", "........"],
   bubble: ["GGGGGGGG", "GGGGGGGG", "GDGGDGGD", "GGGGGGGG", "GGGGGGGG", ".GG.....", "GG......", "........"],
 } as const satisfies Record<string, readonly string[]>;
 
@@ -56,4 +57,12 @@ export function placePinSprite(kind: PlaceKind): Sprite {
 /** A round badge with the meetup category's icon, in the category's map colour. */
 export function meetupPinSprite(category: MeetupPinCategory, color: string): Sprite {
   return pin(ROUND, GLYPHS[MEETUP_GLYPH[category]], color);
+}
+
+/** McGill red, for campus buildings in the location picker. */
+const CAMPUS_RED = "#a6192e";
+
+/** A square badge with a mortarboard: a McGill campus building (ADR 0055). */
+export function campusPinSprite(): Sprite {
+  return pin(SQUARE, GLYPHS.cap, CAMPUS_RED);
 }
