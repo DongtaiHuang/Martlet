@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { Map, Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { createCampusMap } from "@/components/map/map-config";
+import { earn } from "@/components/achievements/earn";
 import { campusMarker, placeMarker } from "@/components/map/pixel-markers";
 import { CAMPUS_LOCATIONS } from "@/lib/locations";
 import { PLACE_PREFIX } from "@/lib/meetup-form";
@@ -31,7 +32,7 @@ export function LocationPickerMap({ places, value, onPick }: { places: PickableP
   const mapRef = useRef<Map | null>(null);
   const markers = useRef(new globalThis.Map<string, HTMLElement>());
   const pick = useRef(onPick);
-  useEffect(() => { pick.current = onPick; }, [onPick]);
+  useEffect(() => { pick.current = (v: string) => { onPick(v); void earn("pin-point"); }; }, [onPick]);
 
   useEffect(() => {
     if (!ref.current) return;

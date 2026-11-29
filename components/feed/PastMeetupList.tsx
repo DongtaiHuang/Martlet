@@ -3,6 +3,7 @@ import { ArrowUpRight, Camera, History, MapPin, UsersRound } from "lucide-react"
 import { PAST_MEETUP_RETENTION_DAYS } from "@/lib/meetup-retention";
 import type { MeetupSummary } from "@/types/meetup";
 import { MeetupCategoryBadge } from "./MeetupCategoryBadge";
+import { EarnOnView } from "@/components/achievements/EarnOnView";
 
 const dayFormat = new Intl.DateTimeFormat("en-CA", { weekday: "long", month: "long", day: "numeric", timeZone: "America/Toronto" });
 const timeFormat = new Intl.DateTimeFormat("en-CA", { hour: "numeric", minute: "2-digit", timeZone: "America/Toronto" });
@@ -15,6 +16,7 @@ export function PastMeetupList({ meetups }: { meetups: MeetupSummary[] }) {
   if (meetups.length === 0) {
     return (
       <div className="mt-5 rounded-2xl border border-dashed border-line-strong bg-surface px-5 py-10 text-center">
+        <EarnOnView id="memory-lane" />
         <History aria-hidden="true" className="mx-auto mb-2 text-ink-subtle" />
         <p className="font-semibold text-ink">No past meetups yet</p>
         <p className="mt-1 text-sm text-ink-muted">Meetups show up here once they end, for {PAST_MEETUP_RETENTION_DAYS} days.</p>
@@ -28,6 +30,7 @@ export function PastMeetupList({ meetups }: { meetups: MeetupSummary[] }) {
   }
   return (
     <div className="mt-5">
+      <EarnOnView id="memory-lane" />
       <p className="mb-3 text-sm text-ink-muted">{meetups.length} {meetups.length === 1 ? "meetup" : "meetups"} from the last {PAST_MEETUP_RETENTION_DAYS} days. Open one to see who went and its photos.</p>
       {[...days].map(([day, list]) => (
         <section key={day} aria-label={day} className="mb-5">

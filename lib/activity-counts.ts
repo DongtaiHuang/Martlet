@@ -5,7 +5,8 @@ import { listMeetups } from "@/lib/meetups";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { getDataMode } from "@/lib/supabase/env";
 import { listTrends } from "@/lib/trends";
-import type { ActivityCounts } from "@/lib/activity-achievements";
+import { landmarkSetCounts, type ActivityCounts } from "@/lib/activity-achievements";
+import { listMySuggestions, listPlaces } from "@/lib/places";
 
 // Server-only loader that assembles the counts behind the activity ladders
 // (ADR 0020) from the services the app already uses. Read-only: earning still
@@ -20,7 +21,7 @@ export async function loadActivityCounts(): Promise<ActivityCounts | null> {
   const viewer = live ? await getCurrentUser().catch(() => null) : null;
   if (live && !viewer) return null;
 
-  const [meetups, trends, landmarks, creator, requests, listings] = await Promise.all([
+  const [meetups, trends, landmarks, creator, requests, listings, places, suggestions] = await Promise.all([
     listMeetups().catch(() => null),
     listTrends(undefined, 50).catch(() => null),
     listLandmarks().catch(() => null),
@@ -28,7 +29,11 @@ export async function loadActivityCounts(): Promise<ActivityCounts | null> {
     live ? getMyCreator().catch(() => null) : null,
     live ? listMyRequests().catch(() => null) : null,
     live ? listListings({ mine: true }).catch(() => null) : null,
+    live ? listPlaces().catch(() => null) : null,
+    live ? listMySuggestions().catch(() => null) : null,
   ]);
+  const unlocked = new Set((landmarks ?? []).filter((l) => l.unlocked).map((l) => l.id));
+  const favorites = (places ?? []).filter((p) => p.favorite);
 
   return {
     hosted: meetups?.filter((meetup) => meetup.host_id === viewer?.id).length ?? 0,
@@ -45,5 +50,9 @@ export async function loadActivityCounts(): Promise<ActivityCounts | null> {
     requestsAccepted: requests?.received.filter((r) => r.status === "accepted" || r.status === "closed").length ?? 0,
     listingsPosted: listings?.length ?? 0,
     listingsSold: listings?.filter((l) => l.status === "sold").length ?? 0,
+    ...landmarkSetCounts(unlocked),
+    favoriteFood: favorites.filter((p) => p.kind === "food").length,
+    favoriteCafes: favorites.filter((p) => p.kind === "cafe").length,
+    approvedSuggestions: (suggestions ?? []).filter((s) => s.status === "approved").length,
   };
 }

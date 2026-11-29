@@ -8,6 +8,8 @@ export type ReactionButtonProps = {
   count: number;
   /** e.g. host on own meetup, cancelled or past meetup, signed out */
   disabled?: boolean;
+  /** Called after the reaction is turned on and saved. */
+  onDone?: () => void;
 };
 
 type Config = {
@@ -19,7 +21,7 @@ type Config = {
   off: (id: string) => Promise<void>;
 };
 
-export function ReactionButton({ meetupId, active, count, disabled, label, activeLabel, noun, icon: Icon, on, off }: ReactionButtonProps & Config) {
+export function ReactionButton({ meetupId, active, count, disabled, onDone, label, activeLabel, noun, icon: Icon, on, off }: ReactionButtonProps & Config) {
   const [state, setState] = useState({ active, count });
   const [synced, setSynced] = useState({ active, count });
   if (synced.active !== active || synced.count !== count) {
@@ -38,6 +40,7 @@ export function ReactionButton({ meetupId, active, count, disabled, label, activ
     startTransition(async () => {
       try {
         await (prev.active ? off : on)(meetupId);
+        if (!prev.active) onDone?.();
       } catch (e) {
         setState(prev);
         // Production builds redact server action messages; show them only in dev.

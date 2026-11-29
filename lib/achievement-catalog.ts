@@ -33,6 +33,18 @@ export const ACHIEVEMENTS = [
   { id: "snow-day", icon: "⛄", title: "Snow day", description: "Melted a snowman in the Winter theme.", hidden: true },
   { id: "rubber-ducky", icon: "🦆", title: "Rubber ducky", description: "Popped a rubber duck in the Summer theme.", hidden: true },
   { id: EXPO_67_ID, icon: "67", title: "67", description: "Upload a challenge photo at the Expo 67 Biosphère.", hidden: false },
+  // Discoveries around the newer features (ADR 0061).
+  { id: "fashionably-late", icon: "⌚", title: "Fashionably late", description: "Joined a meetup that was already happening.", hidden: true },
+  { id: "memory-lane", icon: "📸", title: "Memory lane", description: "Looked back at past meetups.", hidden: true },
+  { id: "guided-tour", icon: "🐦", title: "Show me around", description: "Finished Marty’s tour.", hidden: true },
+  { id: "pin-point", icon: "📍", title: "Pin-point", description: "Picked a meetup spot on the map.", hidden: true },
+  { id: "campus-cruiser", icon: "🏫", title: "Campus cruiser", description: "Drove a full lap of the campus track in Martlet Drift.", hidden: true },
+  { id: "ghost-buster", icon: "👻", title: "Ghost buster", description: "Beat the ghost you were racing in Martlet Drift.", hidden: true },
+  { id: "photo-finish", icon: "🏆", title: "Photo finish", description: "Won a live Drift race against friends.", hidden: true },
+  { id: "extra-gravy", icon: "🍟", title: "Extra gravy", description: "Typed the city’s favourite dish. Poutine everywhere.", hidden: true },
+  { id: "dizzy-marty", icon: "😵‍💫", title: "Dizzy Marty", description: "Tapped Marty so fast he did a barrel roll.", hidden: true },
+  { id: "marathon", icon: "🏃", title: "Marathon session", description: "Host a meetup that lasts 6 hours or more.", hidden: false },
+  { id: "regular-spot", icon: "📌", title: "Regular spot", description: "Host a meetup at one of the Places.", hidden: false },
 
   // Activity ladders (ADR 0020): earned server-side from real activity counts
   // (see lib/activity-achievements.ts), not from browser triggers.
@@ -52,6 +64,14 @@ export const ACHIEVEMENTS = [
   { id: "commissioned", icon: "🤝", title: "Commissioned", description: "Accept a request as a creator.", hidden: false },
   { id: "market-day", icon: "🛍️", title: "Market day", description: "Post your first marketplace listing.", hidden: false },
   { id: "sold", icon: "💰", title: "Sold!", description: "Mark a listing as sold.", hidden: false },
+  { id: "island-hopper", icon: "🎡", title: "Island hopper", description: "Unlock La Ronde, the Casino and the Expo 67 Biosphère on Parc Jean-Drapeau.", hidden: false },
+  { id: "old-port-regular", icon: "⚓", title: "Old Port regular", description: "Unlock the Old Port, its Clock Tower and the Grande Roue.", hidden: false },
+  { id: "over-the-mountain", icon: "🎓", title: "Over the mountain", description: "Unlock Université de Montréal and Polytechnique, our neighbours across Mount Royal.", hidden: false },
+  { id: "ring-bearer", icon: "💍", title: "Ring bearer", description: "Unlock The Ring at Place Ville Marie.", hidden: false },
+  { id: "foodie", icon: "🍜", title: "Foodie", description: "Favourite 5 food spots in Places.", hidden: false },
+  { id: "cafe-crawler", icon: "☕", title: "Café crawler", description: "Favourite 3 cafés in Places.", hidden: false },
+  { id: "scout", icon: "🧭", title: "Scout", description: "Get a place you suggested onto the map.", hidden: false },
+  { id: "cartographer", icon: "🗺️", title: "Cartographer", description: "Get 3 places you suggested onto the map.", hidden: false },
 ] as const;
 
 export type Achievement = (typeof ACHIEVEMENTS)[number];

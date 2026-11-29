@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { FlyingMartletSprite } from "./FlyingMartletSprite";
+import { earn } from "@/components/achievements/earn";
 
 /** Start the tour from anywhere: `window.dispatchEvent(new Event(MARTY_TOUR_EVENT))`. */
 export const MARTY_TOUR_EVENT = "martlet:tour";
@@ -149,7 +150,7 @@ export function MartyTour() {
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button type="button" onClick={close} className={`${btn} mr-auto px-2 text-ink-muted hover:text-ink`}>Skip</button>
           {step > 0 && <button type="button" onClick={() => setStep(step - 1)} className={`${btn} border border-line-strong text-ink-2 hover:border-brand`}>Back</button>}
-          <button type="button" onClick={() => (last ? close() : setStep(step + 1))} className={`${btn} bg-brand text-on-brand hover:bg-brand-hover`}>{last ? "Done" : "Next"}</button>
+          <button type="button" onClick={() => { if (last) { close(); void earn("guided-tour"); } else setStep(step + 1); }} className={`${btn} bg-brand text-on-brand hover:bg-brand-hover`}>{last ? "Done" : "Next"}</button>
         </div>
       </div>
     </div>

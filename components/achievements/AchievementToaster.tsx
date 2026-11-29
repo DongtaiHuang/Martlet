@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { featherShower } from "./feathers";
+import { featherShower, poutineShower } from "./feathers";
 import { X } from "lucide-react";
 import { getAchievement, isAchievementId, type AchievementId } from "@/lib/achievement-catalog";
 import { ACHIEVEMENT_EVENT, earn } from "./earn";
@@ -9,6 +9,7 @@ import { AchievementIcon } from "./AchievementIcon";
 const SHOW_MS = 6000;
 const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
 const SECRET_WORD = "martlet";
+const DISH = "poutine";
 
 type Toast = { key: number; id: AchievementId; saved: boolean };
 
@@ -45,6 +46,11 @@ export function AchievementToaster() {
         typed = [];
         featherShower();
         void earn("secret-word");
+      }
+      if (!editing && typed.slice(-DISH.length).join("") === DISH) {
+        typed = [];
+        poutineShower();
+        void earn("extra-gravy");
       }
     };
 
