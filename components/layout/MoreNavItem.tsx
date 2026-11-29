@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useId } from "react";
-import { BookOpen, CarFront, ChevronDown, Club, Coins, Ellipsis, Gamepad2, Map, MapPinned, MessagesSquare, Newspaper, Palette, Store, TrendingUp, type LucideIcon } from "lucide-react";
+import { BookOpen, CarFront, ChevronDown, Club, Coins, Ellipsis, Gamepad2, LifeBuoy, Map, MapPinned, MessagesSquare, Newspaper, Palette, Store, TrendingUp, type LucideIcon } from "lucide-react";
 import { useMenu } from "./useMenu";
+import { MARTY_TOUR_EVENT } from "@/components/martlet/MartyTour";
 
 /** Pages without their own tab (issue #119), grouped so they're quick to scan. Your own pages are in the account menu. */
 type Item = { href: string; label: string; icon: LucideIcon; tone: string };
@@ -46,7 +47,7 @@ export function MoreNavItem({ className, active }: { className: string; active: 
 
   return (
     <div ref={wrapper} className="relative">
-      <button ref={button} type="button" aria-expanded={open} aria-controls={menuId} onClick={() => setOpen(!open)} className={`${className} w-full`}>
+      <button ref={button} type="button" data-tour="more" aria-expanded={open} aria-controls={menuId} onClick={() => setOpen(!open)} className={`${className} w-full`}>
         <Ellipsis aria-hidden="true" size={20} className="shrink-0 sm:size-4" />
         More
         <ChevronDown aria-hidden="true" size={14} className={`hidden transition-transform sm:block ${open ? "rotate-180" : ""}`} />
@@ -70,6 +71,11 @@ export function MoreNavItem({ className, active }: { className: string; active: 
               </ul>
             </div>
           ))}
+          <div className="mt-1.5 border-t border-line pt-1.5">
+            <button type="button" onClick={() => { setOpen(false); window.dispatchEvent(new Event(MARTY_TOUR_EVENT)); }} className={`${row} w-full`}>
+              <LifeBuoy aria-hidden="true" size={16} className="text-ink-muted" /> Help &amp; tour
+            </button>
+          </div>
         </div>
       )}
     </div>

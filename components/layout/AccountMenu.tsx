@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
-import { ChevronDown, LogOut, Monitor, Moon, Palette, ShieldCheck, Sprout, Sun, Trophy, UserRound } from "lucide-react";
+import { ChevronDown, LifeBuoy, LogOut, Monitor, Moon, Palette, ShieldCheck, Sprout, Sun, Trophy, UserRound } from "lucide-react";
+import { MARTY_TOUR_EVENT } from "@/components/martlet/MartyTour";
 import { signOut } from "@/app/auth/actions";
 import { myAchievements } from "@/app/achievements/actions";
 import { ACHIEVEMENTS, type EarnedMap } from "@/lib/achievement-catalog";
@@ -48,7 +49,7 @@ export function AccountMenu({ name, moderator = false }: { name: string; moderat
 
   return (
     <div ref={wrapper} className="relative">
-      <button ref={button} type="button" aria-expanded={open} aria-controls={menuId} onClick={toggle}
+      <button ref={button} type="button" data-tour="account" data-signed-in="true" aria-expanded={open} aria-controls={menuId} onClick={toggle}
         className={`inline-flex min-h-11 items-center gap-2 rounded-full p-1 pr-1.5 text-sm font-semibold hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus lg:pr-2.5 ${active || open ? "bg-brand-soft text-brand-ink-strong" : "text-ink-soft"}`}>
         <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-brand text-base font-extrabold text-on-brand">{initial}</span>
         <span className="hidden max-w-32 truncate lg:inline">{name}</span>
@@ -86,6 +87,11 @@ export function AccountMenu({ name, moderator = false }: { name: string; moderat
               ))}
             </div>
             <Link href="/profile#appearance" className={`${row} mt-1`}><Palette aria-hidden="true" size={16} className="text-ink-muted" /> Themes and colours</Link>
+          </div>
+          <div className="mt-1 border-t border-line pt-1.5">
+            <button type="button" onClick={() => { setOpen(false); window.dispatchEvent(new Event(MARTY_TOUR_EVENT)); }} className={`${row} w-full`}>
+              <LifeBuoy aria-hidden="true" size={16} className="text-ink-muted" /> Help &amp; tour
+            </button>
           </div>
           <form action={signOut} className="mt-1 border-t border-line pt-1.5">
             <button type="submit" className={`${row} w-full text-brand-ink`}>

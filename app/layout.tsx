@@ -5,6 +5,7 @@ import { AchievementToaster } from "@/components/achievements/AchievementToaster
 import { FooterVisibility } from "@/components/layout/FooterVisibility";
 import { MartletFooter } from "@/components/layout/MartletFooter";
 import { FlyingMartlet } from "@/components/martlet/FlyingMartlet";
+import { MartyTour } from "@/components/martlet/MartyTour";
 import { SeasonalScene } from "@/components/seasons/SeasonalScene";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <FooterVisibility><MartletFooter /></FooterVisibility>
         <SeasonalScene />
         <FlyingMartlet />
+        <MartyTour />
         <AchievementToaster />
       </body>
     </html>

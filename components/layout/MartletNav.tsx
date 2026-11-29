@@ -27,7 +27,7 @@ export async function MartletNav() {
         </Link>
         <MartletNavLinks />
         <div className="ml-auto flex items-center gap-2">
-          <Link href="/meetups/new" className="hidden min-h-11 items-center gap-1.5 rounded-xl bg-brand px-3 text-sm font-bold whitespace-nowrap text-on-brand hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:inline-flex lg:px-4">
+          <Link href="/meetups/new" data-tour="create" className="hidden min-h-11 items-center gap-1.5 rounded-xl bg-brand px-3 text-sm font-bold whitespace-nowrap text-on-brand hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:inline-flex lg:px-4">
             <Plus aria-hidden="true" size={16} /> <span className="max-md:sr-only">Create</span>
           </Link>
           {user && <NotificationBell />}
