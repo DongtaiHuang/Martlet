@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getMeetupViewer } from "@/components/forms/meetup-viewer";
-import { createMeetup, MeetupValidationError } from "@/lib/meetups";
+import { AuthRequiredError, createMeetup, MeetupValidationError } from "@/lib/meetups";
 import { parseMeetupForm, placeIdOf, type MeetupFormState } from "@/lib/meetup-form";
 import { getPlace } from "@/lib/places";
 import { notifyMeetupCreated } from "@/lib/notifications";
@@ -34,11 +34,19 @@ export async function submitMeetup(_previous: CreateState, formData: FormData): 
       console.error("Failed to send meetup notifications", error);
     }
   } catch (error) {
-    if (error instanceof MeetupValidationError && error.fieldErrors.course_code) {
-      return { message: "Check the highlighted fields.", fields: { course_code: [error.fieldErrors.course_code] } };
+    // Say what was wrong (like the edit form does); only real outages get the generic message.
+    if (error instanceof MeetupValidationError) {
+      console.warn("Meetup creation rejected", error.fieldErrors);
+      const { course_code, starts_at, location_name, duration_minutes, form } = error.fieldErrors;
+      if (course_code) return { message: "Check the highlighted fields.", fields: { course_code: [course_code] } };
+      if (starts_at) return { message: "Check the highlighted fields.", fields: { startsAt: [starts_at] } };
+      if (location_name) return { message: location_name, fields: { location: [location_name] } };
+      if (duration_minutes) return { message: duration_minutes };
+      return { message: form ?? error.message };
     }
+    if (error instanceof AuthRequiredError) return { message: error.message };
     console.error("Meetup creation failed", error);
-    return { message: "Couldn’t create the meetup. Try again when the meetup service is available." };
+    return { message: "Couldn’t create the meetup. Try again in a moment." };
   }
 
   revalidatePath("/meetups");
