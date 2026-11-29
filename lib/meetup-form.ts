@@ -6,6 +6,7 @@ import { OTHER_LOCATION } from "@/lib/public-venues";
 import { COURSE_CODE_PATTERN } from "@/lib/course-codes";
 import { getCampusLocation } from "@/lib/locations";
 import type { CreateMeetupInput } from "@/types/meetup";
+import { DEFAULT_DURATION, isDuration } from "@/lib/meetup-window";
 
 /** Form value for a place (ADR 0055): "place:<id>". Campus locations use their id; "other" is text. */
 export const PLACE_PREFIX = "place:";
@@ -21,6 +22,7 @@ export const meetupFormSchema = z.object({
     "Choose a campus location or place, or select Other.",
   ),
   customLocation: z.string().trim(),
+  duration: z.coerce.number().refine(isDuration, "Choose how long it lasts."),
   startsAt: z.iso.datetime({ error: "Enter a valid date and time." })
     .refine((value) => Date.parse(value) > Date.now(), "Choose a start time in the future."),
   // Optional McGill course; checked below and by the database.
@@ -48,6 +50,7 @@ export function parseMeetupForm(formData: FormData, place: PlaceChoice | null = 
     categories: formData.getAll("categories"),
     location: formData.get("location") ?? "",
     customLocation: formData.get("customLocation") ?? "",
+    duration: formData.get("duration") ?? DEFAULT_DURATION,
     startsAt: formData.get("startsAt"),
     course_code: formData.get("course_code") || null,
   });
@@ -55,7 +58,7 @@ export function parseMeetupForm(formData: FormData, place: PlaceChoice | null = 
     return { ok: false, state: { message: "Check the highlighted fields.", fields: z.flattenError(parsed.error).fieldErrors } };
   }
 
-  const { title, description, categories, location, customLocation, startsAt, course_code } = parsed.data;
+  const { title, description, categories, location, customLocation, startsAt, course_code, duration } = parsed.data;
   const custom = location === OTHER_LOCATION;
   const placeId = placeIdOf(location);
   if (placeId && place?.id !== placeId) {
@@ -75,6 +78,7 @@ export function parseMeetupForm(formData: FormData, place: PlaceChoice | null = 
       latitude: spot?.latitude ?? null,
       longitude: spot?.longitude ?? null,
       starts_at: startsAt,
+      duration_minutes: duration,
       course_code,
     },
   };

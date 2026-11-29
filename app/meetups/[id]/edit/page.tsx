@@ -55,6 +55,7 @@ export default async function EditMeetupPage({ params }: { params: Promise<{ id:
         categories: meetup.categories,
         ...locationChoice(meetup),
         startsAt: meetup.starts_at,
+        durationMinutes: meetup.duration_minutes,
         course,
       })),
     ]);

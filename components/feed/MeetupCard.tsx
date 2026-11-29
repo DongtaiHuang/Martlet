@@ -7,6 +7,7 @@ import { FlapButton } from "@/components/social/FlapButton";
 import { PeckButton } from "@/components/social/PeckButton";
 import type { MeetupSummary } from "@/types/meetup";
 import { categories } from "./categories";
+import { endsAtMs, formatDuration, meetupPhase } from "@/lib/meetup-window";
 import { MeetupCategoryBadge } from "./MeetupCategoryBadge";
 
 export type MeetupCardProps = {
@@ -30,6 +31,9 @@ export function MeetupCard({ meetup, viewerId = null }: MeetupCardProps) {
     minute: "2-digit",
     timeZone,
   }).format(new Date(meetup.starts_at));
+  const ends = new Intl.DateTimeFormat("en-CA", { hour: "numeric", minute: "2-digit", timeZone }).format(new Date(endsAtMs(meetup)));
+  // Server and first client render agree on "upcoming"; it flips to "happening now" after hydration.
+  const ongoing = useSyncExternalStore(subscribe, () => meetupPhase(meetup) === "ongoing", () => false);
   const isHost = viewerId !== null && viewerId === meetup.host_id;
   const joined = !isHost && meetup.has_pecked;
   const flapLabel = meetup.flap_count === 1 ? "flap" : "flaps";
@@ -39,8 +43,10 @@ export function MeetupCard({ meetup, viewerId = null }: MeetupCardProps) {
       <div className="flex flex-wrap items-center gap-1.5">
         {meetup.categories.map((category) => <MeetupCategoryBadge key={category} category={category} />)}
       </div>
-      <p className="eyebrow mt-2">
+      <p className="eyebrow mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+        {ongoing && <span className="rounded-full bg-ok-soft px-2 py-0.5 text-[11px] font-bold tracking-normal text-ok-ink normal-case ring-1 ring-ok-line">● Happening now · until {ends}</span>}
         <time dateTime={meetup.starts_at} className="text-ink-muted">{starts}</time>
+        <span className="text-ink-subtle">· {formatDuration(meetup.duration_minutes ?? 60)}</span>
       </p>
       <h3 className="mt-2 text-2xl leading-tight font-semibold text-ink [overflow-wrap:anywhere]">{meetup.title}</h3>
       <p className="mt-1.5 flex min-w-0 items-start gap-1.5 text-sm text-ink-muted [overflow-wrap:anywhere]">

@@ -15,6 +15,7 @@ import { PeckButton } from "@/components/social/PeckButton";
 import { findCampusLocationForMeetup } from "@/lib/locations";
 import { hasMeetupCoordinates, UNMAPPED_LOCATION_NOTE } from "@/lib/meetup-location";
 import { getMeetup } from "@/lib/meetups";
+import { formatDuration, meetupPhase } from "@/lib/meetup-window";
 import { getPlace } from "@/lib/places";
 import { PLACE_KIND_INFO } from "@/lib/place-kinds";
 import { MeetupReactions } from "./MeetupReactions";
@@ -28,16 +29,19 @@ async function loadMeetup(id: string) {
   if (!meetup) notFound();
   const viewer = await getMeetupViewer();
   const cancelled = meetup.status === "cancelled";
-  const expired = Date.parse(meetup.starts_at) <= Date.now();
-  const upcoming = !cancelled && !expired;
+  // ADR 0060: upcoming before the start, then happening now until it ends.
+  const phase = meetupPhase(meetup);
+  const expired = phase === "ended";
+  const upcoming = !cancelled && phase === "upcoming";
+  const ongoing = !cancelled && phase === "ongoing";
   const isHost = viewer === meetup.host_id;
-  return { meetup, cancelled, expired, upcoming, isHost, canCancel: upcoming && isHost, canReact: upcoming && viewer !== null };
+  return { meetup, cancelled, expired, upcoming, ongoing, isHost, canCancel: upcoming && isHost, canReact: (upcoming || ongoing) && viewer !== null };
 }
 
 export default async function MeetupDetailsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ updated?: string }> }) {
   const { updated } = await searchParams;
   const { id } = await params;
-  const { meetup, cancelled, expired, upcoming, isHost, canCancel, canReact } = await loadMeetup(id);
+  const { meetup, cancelled, expired, upcoming, ongoing, isHost, canCancel, canReact } = await loadMeetup(id);
   // Campus locations show their photo next to the map, like the create/edit form.
   const campusLocation = findCampusLocationForMeetup(meetup);
   // At a place (ADR 0055): its pixel badge on the map and a link to it.
@@ -59,13 +63,14 @@ export default async function MeetupDetailsPage({ params, searchParams }: { para
             {meetup.course_code && <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-red-950 ring-1 ring-red-200"><GraduationCap aria-hidden="true" size={15} /> {meetup.course_code}</span>}
             {cancelled && <span className="rounded-full bg-brand-muted px-3 py-1 text-xs font-semibold text-brand-ink-strong">Cancelled</span>}
             {!cancelled && expired && <span className="rounded-full bg-line px-3 py-1 text-xs font-semibold text-ink-soft">Past meetup</span>}
+            {ongoing && <span className="rounded-full bg-ok-soft px-3 py-1 text-xs font-bold text-ok-ink ring-1 ring-ok-line">● Happening now: you can still join</span>}
           </div>
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{meetup.title}</h1>
           {cancelled && <p className="mt-3 text-sm text-brand-ink-strong">The host cancelled this meetup.</p>}
-          {!cancelled && expired && <p className="mt-3 text-sm text-ink-muted">This meetup’s start time has passed.</p>}
+          {!cancelled && expired && <p className="mt-3 text-sm text-ink-muted">This meetup has ended.</p>}
           <dl className="mt-5 grid gap-4 rounded-xl bg-canvas p-4 [overflow-wrap:anywhere]">
             <div><dt className="relative pl-7 text-sm font-bold"><UserRound aria-hidden="true" size={18} className="absolute top-0 left-0 text-brand-ink" />Host</dt><dd className="pl-7 text-sm text-ink-2">{meetup.host_display_name}</dd></div>
-            <div><dt className="relative pl-7 text-sm font-bold"><CalendarDays aria-hidden="true" size={18} className="absolute top-0 left-0 text-brand-ink" />Starts</dt><dd className="pl-7 text-sm text-ink-2"><MeetupStartTime startsAt={meetup.starts_at} /></dd></div>
+            <div><dt className="relative pl-7 text-sm font-bold"><CalendarDays aria-hidden="true" size={18} className="absolute top-0 left-0 text-brand-ink" />Starts</dt><dd className="pl-7 text-sm text-ink-2"><MeetupStartTime startsAt={meetup.starts_at} /> · lasts {formatDuration(meetup.duration_minutes ?? 60)}</dd></div>
             {/* Campus forecast for the start time (issue #138); nothing past the 7-day forecast. */}
             {upcoming && <Suspense fallback={null}><MeetupWeather startsAt={meetup.starts_at} /></Suspense>}
             <div><dt className="relative pl-7 text-sm font-bold"><MapPin aria-hidden="true" size={18} className="absolute top-0 left-0 text-brand-ink" />Meetup location</dt><dd className="pl-7 text-sm text-ink-2">
