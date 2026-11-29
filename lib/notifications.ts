@@ -15,7 +15,7 @@ const idSchema = z.uuid();
 
 const notificationSchema = z.object({
   id: idSchema,
-  kind: z.enum(["meetup_new", "meetup_reminder", "trend_like", "meetup_updated", "listing_message", "creator_request"]),
+  kind: z.enum(["meetup_new", "meetup_reminder", "trend_like", "meetup_updated", "listing_message", "creator_request", "place_suggestion"]),
   title: z.string(),
   body: z.string(),
   href: z.string(),
@@ -24,7 +24,9 @@ const notificationSchema = z.object({
   createdAt: z.iso.datetime({ offset: true }),
 });
 
-const listSchema = z.array(notificationSchema).max(100);
+// The list is checked row by row: a kind this app doesn't know yet (say, added by a newer
+// migration) is skipped instead of breaking every notification.
+const listSchema = z.array(z.unknown()).max(100);
 
 async function notificationClient() {
   if (getDataMode() === "mock") throw new MockModeError("use notifications");
@@ -59,7 +61,9 @@ export async function listNotifications(limit = 30): Promise<AppNotification[]> 
     diagnostic("invalid-rpc-response", "read");
     throw new NotificationError("The notification service is unavailable. Try again later.");
   }
-  return parsed.data;
+  const rows = parsed.data.map((row) => notificationSchema.safeParse(row));
+  if (rows.some((row) => !row.success)) diagnostic("skipped-unknown-notification", "read");
+  return rows.flatMap((row) => (row.success ? [row.data] : []));
 }
 
 /** Unread count for the bell; signed-out and preview mode count as zero. */

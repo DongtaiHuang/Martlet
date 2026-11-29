@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ComponentType } from "react";
-import { BellRing, CalendarClock, CalendarPlus, CheckCheck, Heart, LogIn, Palette, Store } from "lucide-react";
+import { BellRing, CalendarClock, CalendarPlus, CheckCheck, Heart, LogIn, MapPinned, Palette, Store } from "lucide-react";
 import { MartletNav } from "@/components/layout/MartletNav";
 import { markAllRead } from "@/components/notifications/actions";
 import { listNotifications } from "@/lib/notifications";
@@ -25,6 +25,7 @@ const KIND_META: Record<NotificationKind, {
   meetup_updated: { label: "Meetup updated", icon: CalendarClock, chip: "bg-ok-soft text-ok-ink ring-1 ring-ok-line", edge: "border-l-emerald-400" },
   listing_message: { label: "Marketplace", icon: Store, chip: "bg-orange-100 text-orange-950 ring-1 ring-orange-200 dark:bg-orange-400/15 dark:text-orange-200 dark:ring-orange-800", edge: "border-l-orange-400" },
   creator_request: { label: "Creators", icon: Palette, chip: "bg-fuchsia-100 text-fuchsia-950 ring-1 ring-fuchsia-200 dark:bg-fuchsia-400/15 dark:text-fuchsia-200 dark:ring-fuchsia-800", edge: "border-l-fuchsia-400" },
+  place_suggestion: { label: "Places", icon: MapPinned, chip: "bg-teal-100 text-teal-950 ring-1 ring-teal-200 dark:bg-teal-400/15 dark:text-teal-200 dark:ring-teal-800", edge: "border-l-teal-400" },
   trend_like: { label: "Trend like", icon: Heart, chip: "bg-violet-100 text-violet-950 ring-1 ring-violet-200 dark:bg-violet-400/15 dark:text-violet-200 dark:ring-violet-800", edge: "border-l-violet-400" },
 };
 
@@ -98,6 +99,7 @@ export default async function NotificationsPage() {
             </form>
           )}
         </div>
+        <p className="mt-1 text-sm text-ink-muted">Read notifications clear themselves after 14 days, unread ones after 60.</p>
 
         {live && !viewer && (
           <div className="mt-5 rounded-2xl border border-line bg-surface px-5 py-8 text-center">

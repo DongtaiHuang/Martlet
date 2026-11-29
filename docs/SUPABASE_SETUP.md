@@ -66,6 +66,7 @@ In **SQL Editor**, paste and run each file once, in this order. It's filename or
 | 42 | `038_places.sql` | Places: `places` (seeded with 36 spots), private `place_favorites`, `place_suggestions` with `suggest_place` and moderator `review_place_suggestion` / `set_place_hidden`, and a `place_suggestion` notification kind (ADR 0054) | After `029` and `017`. Apply before deploying the app with Places. Safe to re-run |
 | 43 | `039_meetup_places.sql` | Meetups at places: `meetups.place_id` with an exact-match key to `places`, rebuilt campus key columns, one-catalog check, and `update_my_meetup` with the place (ADR 0055) | After `038`. **Apply before deploying**: the app reads `meetups.place_id`. Safe to re-run |
 | 44 | `040_landmarks_moderator_edits.sql` | Seven landmarks (La Ronde, Casino, The Ring, Old Port Clock Tower, Grande Roue, UdeM, Polytechnique); moderator `moderate_landmark`, `moderate_place`, `hidden_locations`, `restore_location`; `updated_at`/`updated_by` on landmarks and places (ADR 0057) | After `039`. Safe to re-run (keeps moderator edits) |
+| 45 | `041_notification_cleanup.sql` | Notification auto-delete: `purge_old_notifications` and a daily pg_cron job (read: 14 days after reading; unread: 60 days) (ADR 0058) | Any time after `011`. Needs pg_cron (enable it, then re-run). Safe to re-run |
 
 **Production:** take a backup first, then have the database owner apply only the migrations that are missing. Check which ones are installed with the read-only queries in [DEPLOYMENT.md](DEPLOYMENT.md#supabase-readiness).
 
