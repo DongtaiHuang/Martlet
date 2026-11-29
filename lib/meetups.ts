@@ -209,8 +209,11 @@ export async function createMeetup(input: CreateMeetupInput): Promise<Meetup> {
     if (error.code === "23503" && error.message.includes("course_code")) {
       throw new MeetupValidationError({ course_code: `${result.value.course_code} isn’t a McGill course.` });
     }
+    if (error.code === "23503" && error.message.includes("place")) {
+      throw new MeetupValidationError({ location_name: "That place changed or was removed. Choose the location again." });
+    }
     if (error.code === "23514" || error.code === "23503") {
-      throw new MeetupValidationError({ form: "The meetup did not pass server validation." });
+      throw new MeetupValidationError({ form: `The meetup didn’t pass the server’s checks (${error.message.replace(/^new row for relation "meetups" violates /, "")}).` });
     }
     throw new Error(`Failed to create meetup: ${error.message}`);
   }
