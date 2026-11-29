@@ -62,6 +62,7 @@ Short records of the significant decisions behind Martlet. Each ADR captures the
 | 0056 | [Marty's guided tour](0056-marty-tour.md) | Accepted |
 | 0057 | [More landmarks, and moderators update location info](0057-moderator-location-edits.md) | Accepted |
 | 0058 | [Notification auto-delete](0058-notification-auto-delete.md) | Accepted |
+| 0059 | [Codify live catalog data in migrations](0059-codify-live-catalog.md) | Accepted |
 
 ## Adding a new ADR
 
