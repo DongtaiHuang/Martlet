@@ -63,6 +63,7 @@ Short records of the significant decisions behind Martlet. Each ADR captures the
 | 0057 | [More landmarks, and moderators update location info](0057-moderator-location-edits.md) | Accepted |
 | 0058 | [Notification auto-delete](0058-notification-auto-delete.md) | Accepted |
 | 0059 | [Codify live catalog data in migrations](0059-codify-live-catalog.md) | Accepted |
+| 0060 | [Meetup durations and past meetups](0060-meetup-duration.md) | Accepted |
 
 ## Adding a new ADR
 

@@ -55,6 +55,8 @@ const createMeetupSchema = z.object({
   public_venue_id: z.string().min(1).optional(),
   // A place (ADR 0055): the caller looked it up on the server; the database key checks it matches.
   place_id: z.string().regex(/^[a-z0-9-]{2,60}$/).optional(),
+  // How long it lasts (ADR 0060); the database also checks 15 to 720 minutes.
+  duration_minutes: z.number().int().min(15, "Choose how long it lasts.").max(720, "Meetups last at most 12 hours.").optional(),
   starts_at: z.string("Choose a start time.").min(1, "Choose a start time."),
   course_code: z.string().regex(COURSE_CODE_PATTERN, "Choose a course from the list.").nullish(),
 });
@@ -115,6 +117,7 @@ export function validateCreateMeetupInput(
       ...(custom ? { location_type: "custom" as const } : {}),
       ...(venue ? { public_venue_id: venue.id } : {}),
       ...(data.place_id !== undefined && !custom ? { place_id: data.place_id } : {}),
+      ...(data.duration_minutes !== undefined ? { duration_minutes: data.duration_minutes } : {}),
       title: data.title,
       description: data.description,
       category: data.categories[0],

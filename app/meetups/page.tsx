@@ -19,7 +19,9 @@ import { WeatherWidget, WeatherWidgetLoading } from "@/components/weather/Weathe
 import { TrendPanel, TrendPanelLoading } from "@/components/trends/TrendPanel";
 import { listMyCourses } from "@/lib/courses";
 import { listLandmarks } from "@/lib/landmarks";
-import { listMeetups } from "@/lib/meetups";
+import { listMeetups, listPastMeetups } from "@/lib/meetups";
+import { endsAtMs } from "@/lib/meetup-window";
+import { PastMeetupList } from "@/components/feed/PastMeetupList";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { getDataMode } from "@/lib/supabase/env";
 import { isValidTrendType } from "@/lib/trend-validation";
@@ -32,7 +34,8 @@ async function loadUpcomingMeetups() {
     const meetups = await listMeetups();
     const now = Date.now();
     return meetups
-      .filter((meetup) => meetup.status === "open" && Date.parse(meetup.starts_at) > now)
+      // Happening now or later (ADR 0060): a meetup stays until it ends.
+      .filter((meetup) => meetup.status === "open" && endsAtMs(meetup) > now)
       .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
   } catch (error) {
     console.error("Failed to load the meetup feed", error);
@@ -64,6 +67,17 @@ async function FeedLandmarks() {
     return <FeedUnavailable subject="landmarks" />;
   }
   return <LandmarkFeedList landmarks={landmarks} />;
+}
+
+async function PastMeetups() {
+  let past;
+  try {
+    past = await listPastMeetups();
+  } catch (error) {
+    console.error("Failed to load past meetups", error);
+    return <FeedUnavailable />;
+  }
+  return <PastMeetupList meetups={past} />;
 }
 
 async function UpcomingMeetups() {
@@ -116,7 +130,7 @@ export default async function MeetupsPage({
   searchParams: Promise<{ view?: string | string[]; trend?: string | string[] }>;
 }) {
   const params = await searchParams;
-  const view: FeedView = params.view === "landmarks" ? "landmarks" : "meetups";
+  const view: FeedView = params.view === "landmarks" ? "landmarks" : params.view === "past" ? "past" : "meetups";
   const trendParam = Array.isArray(params.trend) ? params.trend[0] : params.trend;
   const trend: TrendType | null = isValidTrendType(trendParam) ? trendParam : null;
   // The student's widget order (issue #46, ADR 0031). Only visible widgets are rendered, so
@@ -152,11 +166,11 @@ export default async function MeetupsPage({
         {layout.hero && <HeroCarousel />}
         <div className={`${layout.hero ? "mt-8 sm:mt-10" : ""} gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_340px]`}>
           <section aria-labelledby="feed-heading">
-            <h2 id="feed-heading" className="sr-only">{view === "landmarks" ? "Landmarks" : "Upcoming meetups"}</h2>
+            <h2 id="feed-heading" className="sr-only">{view === "landmarks" ? "Landmarks" : view === "past" ? "Past meetups" : "Upcoming meetups"}</h2>
             <FeedViewToggle view={view} />
             {/* key: show the loading state again when switching views */}
             <Suspense key={view} fallback={<FeedLoading subject={view} />}>
-              {view === "landmarks" ? <FeedLandmarks /> : <UpcomingMeetups />}
+              {view === "landmarks" ? <FeedLandmarks /> : view === "past" ? <PastMeetups /> : <UpcomingMeetups />}
             </Suspense>
           </section>
           <aside aria-label="Campus widgets" className="mt-10 lg:mt-0">

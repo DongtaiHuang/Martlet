@@ -1,5 +1,6 @@
 import type { CreateMeetupInput, Meetup, MeetupSummary } from "@/types/meetup";
 import { getMockMeetups } from "@/lib/mock-meetups";
+import { PAST_MEETUP_RETENTION_DAYS } from "@/lib/meetup-retention";
 import { validateCreateMeetupInput, type MeetupFieldErrors } from "@/lib/meetup-validation";
 import { getDataMode } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -40,7 +41,7 @@ export class MeetupNotFoundError extends Error {
 }
 
 const MEETUP_COLUMNS =
-  "id, host_id, title, description, category, categories, location_name, latitude, longitude, starts_at, status, created_at, course_code, place_id";
+  "id, host_id, title, description, category, categories, location_name, latitude, longitude, starts_at, status, created_at, course_code, place_id, duration_minutes, ends_at";
 
 // `profiles!host_id` disambiguates the host relation from the many-to-many paths
 // through meetup_pecks / meetup_flaps. `(count)` returns an aggregate, not rows.
@@ -116,7 +117,7 @@ async function guestMeetups(supabase: SupabaseServerClient, id: string | null): 
   return ((data ?? []) as SummaryRow[]).map((row) => toSummary(row, none));
 }
 
-/** Upcoming open meetups, soonest first. Signed-out visitors get the read-only guest view. */
+/** Open meetups that haven't ended (upcoming and happening now), soonest first. Guests get the read-only view. */
 export async function listMeetups(): Promise<MeetupSummary[]> {
   if (getDataMode() === "mock") return getMockMeetups();
 
@@ -128,12 +129,38 @@ export async function listMeetups(): Promise<MeetupSummary[]> {
     .from("meetups")
     .select(SUMMARY_SELECT)
     .eq("status", "open")
-    .gt("starts_at", new Date().toISOString())
+    .gt("ends_at", new Date().toISOString())
     .order("starts_at", { ascending: true })
     .limit(FEED_LIMIT)
     .returns<SummaryRow[]>();
   if (error) throw new Error(`Failed to load meetups: ${error.message}`);
 
+  const reactions = await userReactions(supabase, userId, data.map((row) => row.id));
+  return data.map((row) => toSummary(row, reactions));
+}
+
+/** Meetups that ended in the last 30 days (the retention window, ADR 0038), most recent first. */
+export async function listPastMeetups(): Promise<MeetupSummary[]> {
+  if (getDataMode() === "mock") return [];
+  const supabase = await createClient();
+  const userId = await currentUserId(supabase);
+  if (!userId) {
+    const { data, error } = await supabase.rpc("guest_past_meetups");
+    if (error) throw new Error(`Failed to load past meetups: ${error.message}`);
+    const none = { pecked: new Set<string>(), flapped: new Set<string>() };
+    return ((data ?? []) as SummaryRow[]).map((row) => toSummary(row, none));
+  }
+  const now = new Date();
+  const { data, error } = await supabase
+    .from("meetups")
+    .select(SUMMARY_SELECT)
+    .eq("status", "open")
+    .lte("ends_at", now.toISOString())
+    .gt("ends_at", new Date(now.getTime() - PAST_MEETUP_RETENTION_DAYS * 86_400_000).toISOString())
+    .order("ends_at", { ascending: false })
+    .limit(FEED_LIMIT)
+    .returns<SummaryRow[]>();
+  if (error) throw new Error(`Failed to load past meetups: ${error.message}`);
   const reactions = await userReactions(supabase, userId, data.map((row) => row.id));
   return data.map((row) => toSummary(row, reactions));
 }

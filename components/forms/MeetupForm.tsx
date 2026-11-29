@@ -11,6 +11,7 @@ import type { Course } from "@/lib/course-codes";
 import { formatLocalMinute, futureLocalTimeToUtc } from "@/lib/local-date-time";
 import { useFutureLocalTime } from "./useFutureLocalTime";
 import { CAMPUS_LOCATIONS, getCampusLocation } from "@/lib/locations";
+import { DEFAULT_DURATION, DURATION_OPTIONS, formatDuration } from "@/lib/meetup-window";
 import { CUSTOM_LOCATION_MAX, UNMAPPED_LOCATION_NOTE } from "@/lib/meetup-location";
 import { OTHER_LOCATION } from "@/lib/public-venues";
 import { LocationPreview } from "./LocationPreview";
@@ -36,6 +37,7 @@ export interface MeetupFormInitial {
   locationId: string;
   customLocation: string;
   startsAt: string; // ISO; shown in the visitor's local time
+  durationMinutes?: number;
   course: Course | null;
 }
 
@@ -171,6 +173,13 @@ export function MeetupForm({ myCourses = [], edit, preset, places = [] }: {
           <input ref={startsAtRef} id="startsAt" name="startsAt" type="datetime-local" min={minimum} step={60} required className={fieldStyle} onChange={() => setTimeError(false)} aria-invalid={timeError || Boolean(state.fields?.startsAt)} aria-describedby={timeError || state.fields?.startsAt ? "startsAt-hint startsAt-error" : "startsAt-hint"} />
           <p id="startsAt-hint" className="mt-1 text-sm text-ink-muted">Use the local time shown on your device.</p>
           {timeError ? <p id="startsAt-error" role="alert" className="mt-1 text-sm text-brand-ink">Please select a future date and time.</p> : <FieldError name="startsAt" fields={state.fields} />}
+        </div>
+        <div>
+          <label htmlFor="duration" className="font-semibold">How long?</label>
+          <select id="duration" name="duration" defaultValue={initial?.durationMinutes ?? DEFAULT_DURATION} className={fieldStyle}>
+            {DURATION_OPTIONS.map((m) => <option key={m} value={m}>{formatDuration(m)}</option>)}
+          </select>
+          <p className="mt-1 text-sm text-ink-muted">People can still join while it’s happening, until it ends.</p>
         </div>
         {state.message && <p role="alert" className="rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand-ink-strong">{state.message}</p>}
         <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold text-on-brand hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:w-auto">
