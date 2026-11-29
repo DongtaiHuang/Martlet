@@ -13,10 +13,14 @@ import { GoogleLocationMap } from "./GoogleLocationMap";
 import { hasGoogleMaps } from "@/lib/google-maps";
 import { FIT_PADDING, userDotElement, type Position } from "./locate-me";
 import { ShowMeAndPlaceButton } from "./ShowMeAndPlaceButton";
+import { meetupMarker, placeMarker } from "./pixel-markers";
+import type { PlaceKind } from "@/lib/place-kinds";
 
 interface MeetupLocationMapProps {
   category?: MeetupCategory;
   color?: string;
+  /** A place (ADR 0054): drawn with its pixel badge. */
+  placeKind?: PlaceKind;
   locationName: string;
   latitude: number;
   longitude: number;
@@ -29,7 +33,7 @@ export function MeetupLocationMap(props: MeetupLocationMapProps) {
   return hasGoogleMaps ? <GoogleLocationMap {...props} /> : <MapLibreLocationMap {...props} />;
 }
 
-function MapLibreLocationMap({ category, color, locationName, latitude, longitude, zoom = 16.5, showMeAndPlace = false }: MeetupLocationMapProps) {
+function MapLibreLocationMap({ category, color, placeKind, locationName, latitude, longitude, zoom = 16.5, showMeAndPlace = false }: MeetupLocationMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);
   const markerRef = useRef<Marker | null>(null);
@@ -126,7 +130,10 @@ function MapLibreLocationMap({ category, color, locationName, latitude, longitud
   useEffect(() => {
     if (!mapRef.current) return;
     const location = currentLocation();
-    const marker = new Marker({ color: markerColor })
+    // Pixel badges (ADR 0054): a place's type, or a meetup's category. Landmarks pass a colour.
+    const pixel = placeKind ? placeMarker({ name: location.locationName, kind: placeKind })
+      : category && !color ? meetupMarker(category, markerColor, location.locationName) : null;
+    const marker = (pixel ? new Marker({ element: pixel.element, anchor: "bottom" }) : new Marker({ color: markerColor }))
       .setLngLat([location.longitude, location.latitude])
       .addTo(mapRef.current);
     marker.getElement().setAttribute("aria-label", location.locationName);
@@ -135,7 +142,7 @@ function MapLibreLocationMap({ category, color, locationName, latitude, longitud
       marker.remove();
       markerRef.current = null;
     };
-  }, [markerColor]);
+  }, [markerColor, placeKind, category, color]);
 
   useEffect(() => {
     const map = mapRef.current;
