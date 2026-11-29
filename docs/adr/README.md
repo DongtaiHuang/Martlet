@@ -59,6 +59,7 @@ Short records of the significant decisions behind Martlet. Each ADR captures the
 | 0053 | [Martlet Drift live races](0053-drift-live-races.md) | Accepted |
 | 0054 | [Places](0054-places.md) | Accepted |
 | 0055 | [Meetups at places, picked on a map](0055-meetups-at-places.md) | Accepted |
+| 0056 | [Marty's guided tour](0056-marty-tour.md) | Accepted |
 
 ## Adding a new ADR
 

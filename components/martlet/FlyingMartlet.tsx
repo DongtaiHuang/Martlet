@@ -4,6 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, t
 import { MCGILL_FACTS } from "@/lib/mcgill-facts";
 import { MARTY_TIPS } from "@/lib/marty-tips";
 import { FlyingMartletSprite } from "./FlyingMartletSprite";
+import { MARTY_TOUR_EVENT } from "./MartyTour";
 import { MartletNest, MartletZzz } from "./MartletNest";
 import { martletHopGroup, type HopDirection } from "./martlet-hops";
 
@@ -50,7 +51,8 @@ export function FlyingMartlet() {
   const stageRef = useRef<HTMLDivElement>(null);
   const dockInNest = useRef<(() => void) | null>(null);
   const docking = useRef(false);
-  const [tooltip, setTooltip] = useState<{ tip: string; alignment: string; below: boolean } | null>(null);
+  // `tour`: shown by a tap or click, with a "Show me around" button; it stays until tapped away.
+  const [tooltip, setTooltip] = useState<{ tip: string; alignment: string; below: boolean; tour?: boolean } | null>(null);
   const [chatter, setChatter] = useState<{ fact: string; alignment: string } | null>(null);
   const previousTip = useRef<string>(undefined);
   const [position, setPosition] = useState<{ level: number; drag: Point | null }>({ level: 0, drag: null });
@@ -340,7 +342,7 @@ export function FlyingMartlet() {
     if (event.detail > 0 && dragged.current) return;
     // Away from the edges a tap or click asks for (another) tip; touch has no hover.
     if (!atEdge) {
-      showTip(event.currentTarget);
+      showTip(event.currentTarget, true);
       return;
     }
     setAtEdge(false);
@@ -348,11 +350,21 @@ export function FlyingMartlet() {
     setDirection((heading) => heading === 1 ? -1 : 1);
   }
 
-  function showTip(button: HTMLElement) {
+  function showTip(button: HTMLElement, tour = false) {
     const tip = pickFrom(MARTY_TIPS, previousTip.current);
     previousTip.current = tip;
-    setTooltip({ tip, alignment: edgeAlignment(button), below: button.getBoundingClientRect().top < 120 });
+    setTooltip({ tip, alignment: edgeAlignment(button), below: button.getBoundingClientRect().top < 120, tour });
   }
+
+  // A tapped tip (with its tour button) goes away after a while or on a tap elsewhere.
+  const tourTip = Boolean(tooltip?.tour);
+  useEffect(() => {
+    if (!tourTip) return;
+    const timer = setTimeout(() => setTooltip(null), 8000);
+    const away = (e: globalThis.PointerEvent) => { if (!(e.target as Element).closest?.("[data-marty-tip], [data-marty]")) setTooltip(null); };
+    document.addEventListener("pointerdown", away);
+    return () => { clearTimeout(timer); document.removeEventListener("pointerdown", away); };
+  }, [tourTip]);
 
   // Every 10–30 seconds Marty says a fun fact in a speech bubble (skipped while the tab is
   // hidden). The bubble is decorative: it isn't announced, so screen readers aren't
@@ -409,9 +421,15 @@ export function FlyingMartlet() {
             </span>
           )}
           {visibleTip && (
-            <span id={tooltipId} role="tooltip" className={`absolute w-max max-w-[min(15rem,calc(100vw-1rem))] rounded-xl border border-brand-line bg-surface px-3 py-2 text-sm text-ink shadow-lg ${visibleTip.below ? "top-full mt-2" : "bottom-full mb-2"} ${visibleTip.alignment}`}>
+            <span id={tooltipId} role={visibleTip.tour ? undefined : "tooltip"} data-marty-tip className={`absolute w-max max-w-[min(15rem,calc(100vw-1rem))] rounded-xl border border-brand-line bg-surface px-3 py-2 text-sm text-ink shadow-lg ${visibleTip.below ? "top-full mt-2" : "bottom-full mb-2"} ${visibleTip.alignment}`}>
               <span className="block text-xs font-bold text-brand-ink">Marty’s tip</span>
               {visibleTip.tip}
+              {visibleTip.tour && (
+                <button type="button" onClick={() => { setTooltip(null); window.dispatchEvent(new Event(MARTY_TOUR_EVENT)); }}
+                  className="pointer-events-auto mt-2 flex min-h-11 w-full items-center justify-center rounded-lg bg-brand px-3 text-sm font-bold text-on-brand hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                  Show me around
+                </button>
+              )}
               {atEdge && <span className="mt-1 block text-xs text-ink-muted">{asleep ? "Shh, Marty's napping. Click to wake Marty up." : "Click to turn Marty around"}</span>}
             </span>
           )}
@@ -424,9 +442,9 @@ export function FlyingMartlet() {
             className={`pointer-events-auto block touch-none select-none rounded-lg focus-visible:outline-2 focus-visible:outline-focus active:cursor-grabbing ${atEdge ? "cursor-pointer" : "cursor-grab"}`}
             onPointerDown={grab}
             onPointerEnter={(event) => { if (event.pointerType !== "touch") showTip(event.currentTarget); }}
-            onPointerLeave={() => setTooltip(null)}
+            onPointerLeave={() => setTooltip((t) => (t?.tour ? t : null))}
             onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) showTip(event.currentTarget); }}
-            onBlur={() => setTooltip(null)}
+            onBlur={() => setTooltip((t) => (t?.tour ? t : null))}
             onClick={turn}
           >
             <FlyingMartletSprite />
