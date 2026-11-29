@@ -34,7 +34,7 @@ alter table public.landmarks add column if not exists updated_by uuid references
 alter table public.places add column if not exists updated_at timestamptz;
 alter table public.places add column if not exists updated_by uuid references public.profiles(id) on delete set null;
 
-/** Moderators update a landmark. Table checks still apply (name length, coordinates, radius). */
+/** Moderators update a landmark: kept in greater Montréal; table checks still apply (name length, radius). */
 create or replace function public.moderate_landmark(
   p_id text, p_name text, p_description text, p_challenge text,
   p_latitude double precision, p_longitude double precision, p_radius integer, p_hidden boolean
@@ -42,6 +42,10 @@ create or replace function public.moderate_landmark(
 language plpgsql security definer set search_path = '' as $$
 begin
   if not public.is_moderator() then raise exception 'moderators only' using errcode = '42501'; end if;
+  -- Greater Montréal, like places (the table itself allows anywhere on Earth).
+  if p_latitude is null or p_longitude is null or p_latitude not between 45.40 and 45.72 or p_longitude not between -73.98 and -73.47 then
+    raise exception 'outside Montréal' using errcode = '23514';
+  end if;
   update public.landmarks set
     name = btrim(p_name), description = btrim(coalesce(p_description, '')), challenge_prompt = btrim(p_challenge),
     latitude = p_latitude, longitude = p_longitude, radius_m = p_radius, hidden = coalesce(p_hidden, false),
