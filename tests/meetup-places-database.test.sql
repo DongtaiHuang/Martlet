@@ -18,12 +18,14 @@ do $$ declare v_id uuid; begin
     raise exception 'Place or campus meetup not stored';
   end if;
 
-  -- A place with the wrong coordinates, or a made-up place, is refused by the key.
-  begin
-    insert into public.meetups (host_id, title, category, location_name, latitude, longitude, place_id, starts_at)
-    values (auth.uid(), 'Moved pin', 'coffee', 'Café Santropol', 45.0, -73.0, 'cafe-santropol', now() + interval '2 hours');
-    raise exception 'Place with wrong coordinates accepted';
-  exception when foreign_key_violation then null; end;
+  -- Since 044 a meetup at a place takes the place's own name and position: a wrong copy is corrected.
+  insert into public.meetups (host_id, title, category, location_name, latitude, longitude, place_id, starts_at)
+  values (auth.uid(), 'Moved pin', 'coffee', 'Somewhere else', 45.0, -73.0, 'cafe-santropol', now() + interval '2 hours');
+  if not exists (select 1 from public.meetups m join public.places p on p.id = m.place_id
+      where m.title = 'Moved pin' and m.location_name = p.name and m.latitude = p.latitude and m.longitude = p.longitude) then
+    raise exception 'Place meetup not corrected to the place';
+  end if;
+  -- A made-up place is still refused by the key.
   begin
     insert into public.meetups (host_id, title, category, location_name, latitude, longitude, place_id, starts_at)
     values (auth.uid(), 'Fake place', 'coffee', 'My house', 45.51, -73.57, 'my-house', now() + interval '2 hours');

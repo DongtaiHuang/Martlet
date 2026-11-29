@@ -69,6 +69,7 @@ In **SQL Editor**, paste and run each file once, in this order. It's filename or
 | 45 | `041_notification_cleanup.sql` | Notification auto-delete: `purge_old_notifications` and a daily pg_cron job (read: 14 days after reading; unread: 60 days) (ADR 0058) | Any time after `011`. Needs pg_cron (enable it, then re-run). Safe to re-run |
 | 46 | `042_codify_live_places.sql` | The 47 places approved on the live database, codified for rebuilds (ADR 0059). On the live database it changes nothing | After `038`. Safe to re-run |
 | 47 | `043_meetup_duration.sql` | Meetup durations: `duration_minutes`, trigger-kept `ends_at`; join/flap until the end; guest view with ongoing meetups and `guest_past_meetups()`; cleanup counts from the end (ADR 0060) | After `039`. **Apply before deploying**: the app reads the new columns. Safe to re-run |
+| 48 | `044_place_coordinates.sql` | Fixes meetups at places: rounds place coordinates to 6 decimals (now and on save) and makes a place meetup copy the place's name and position (ADR 0062) | After `039` and `042`. Safe to re-run |
 
 **Production:** take a backup first, then have the database owner apply only the migrations that are missing. Check which ones are installed with the read-only queries in [DEPLOYMENT.md](DEPLOYMENT.md#supabase-readiness).
 
