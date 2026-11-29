@@ -60,6 +60,7 @@ Short records of the significant decisions behind Martlet. Each ADR captures the
 | 0054 | [Places](0054-places.md) | Accepted |
 | 0055 | [Meetups at places, picked on a map](0055-meetups-at-places.md) | Accepted |
 | 0056 | [Marty's guided tour](0056-marty-tour.md) | Accepted |
+| 0057 | [More landmarks, and moderators update location info](0057-moderator-location-edits.md) | Accepted |
 
 ## Adding a new ADR
 

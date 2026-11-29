@@ -7,6 +7,8 @@ import { LandmarkGallery } from "@/components/landmarks/LandmarkGallery";
 import { UnlockForm } from "@/components/landmarks/UnlockForm";
 import { LANDMARK_COLORS, landmarkZoom } from "@/components/map/landmark-style";
 import { MeetupLocationMap } from "@/components/map/MeetupLocationMap";
+import { LocationEditor } from "@/components/moderation/LocationEditor";
+import { isModerator } from "@/lib/board";
 import { getLandmark, listLandmarkPhotos } from "@/lib/landmarks";
 import { getDataMode } from "@/lib/supabase/env";
 import { getMeetupViewer } from "@/components/forms/meetup-viewer";
@@ -119,6 +121,12 @@ export default async function LandmarkPage({ params }: { params: Promise<{ id: s
             </div>
             )}
           </section>
+          {(await isModerator().catch(() => false)) && (
+            <LocationEditor type="landmark" initial={{
+              id: landmark.id, name: landmark.name, description: landmark.description, challenge: landmark.challenge_prompt,
+              radius: landmark.radius_m, latitude: landmark.latitude, longitude: landmark.longitude,
+            }} />
+          )}
         </article>
 
       </main>
