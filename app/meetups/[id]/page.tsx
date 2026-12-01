@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarDays, CheckCircle2, GraduationCap, MapPin, Pencil, UserRound } from "lucide-react";
+import { ArrowLeft, CalendarDays, CheckCircle2, GraduationCap, Lock, MapPin, Pencil, UserRound, UsersRound } from "lucide-react";
 import { MeetupCategoryBadge } from "@/components/feed/MeetupCategoryBadge";
 import { CancelMeetupForm } from "@/components/forms/CancelMeetupForm";
 import { LocationPreview } from "@/components/forms/LocationPreview";
@@ -60,6 +60,8 @@ export default async function MeetupDetailsPage({ params, searchParams }: { para
         <article className="mt-3 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-8">
           <div className="flex flex-wrap gap-2">
             {meetup.categories.map((category) => <MeetupCategoryBadge key={category} category={category} />)}
+            {meetup.group && <Link href={`/groups/${meetup.group.id}`} className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-ink-soft hover:underline"><UsersRound aria-hidden="true" size={15} /> {meetup.group.name}</Link>}
+            {meetup.visibility === "members" && <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-ink-soft"><Lock aria-hidden="true" size={15} /> Members only</span>}
             {meetup.course_code && <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-red-950 ring-1 ring-red-200"><GraduationCap aria-hidden="true" size={15} /> {meetup.course_code}</span>}
             {cancelled && <span className="rounded-full bg-brand-muted px-3 py-1 text-xs font-semibold text-brand-ink-strong">Cancelled</span>}
             {!cancelled && expired && <span className="rounded-full bg-line px-3 py-1 text-xs font-semibold text-ink-soft">Past meetup</span>}

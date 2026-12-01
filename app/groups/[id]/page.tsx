@@ -9,6 +9,8 @@ import { GroupForm } from "@/components/groups/GroupForm";
 import { MemberList } from "@/components/groups/MemberList";
 import { GROUP_ID_PATTERN } from "@/lib/group-validation";
 import { getGroup } from "@/lib/groups";
+import { listGroupMeetups } from "@/lib/meetups";
+import { MeetupCard } from "@/components/feed/MeetupCard";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { getDataMode } from "@/lib/supabase/env";
 
@@ -25,7 +27,9 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
   const page = await load((await params).id);
   if (!page) notFound();
   const { group, members, code } = page;
-  const signedIn = getDataMode() === "live" && Boolean(await getCurrentUser().catch(() => null));
+  const user = getDataMode() === "live" ? await getCurrentUser().catch(() => null) : null;
+  const signedIn = Boolean(user);
+  const meetups = await listGroupMeetups(group.id);
   const { label, icon: Icon, color } = categories[group.category];
   const runs = group.myRole === "owner" || group.myRole === "admin";
   const card = "mt-5 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6";
@@ -49,8 +53,17 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
               ? <GroupControls id={group.id} name={group.name} role={group.myRole} memberCount={group.memberCount} />
               : <p className="text-sm"><Link href={`/login?next=${encodeURIComponent(`/groups/${group.id}`)}`} className="font-semibold text-brand-ink underline">Sign in</Link> to join this group.</p>}
           </div>
-          <p className="mt-4 text-sm text-ink-muted">Group meetups are coming soon. For now, plan in the group and post meetups as usual.</p>
         </article>
+
+        <section aria-labelledby="meetups-heading" className={card}>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="meetups-heading" className="text-lg font-bold">Meetups</h2>
+            {group.myRole && <Link href={`/meetups/new?group=${group.id}`} className="inline-flex min-h-11 items-center rounded-xl bg-brand px-4 text-sm font-bold text-on-brand hover:bg-brand-hover">Host a meetup</Link>}
+          </div>
+          {meetups.length === 0
+            ? <p className="text-sm text-ink-muted">{group.myRole ? "No meetups planned yet. Host the first one." : "No public meetups planned. Join the group to see members-only ones."}</p>
+            : <ul className="grid gap-4">{meetups.map((m) => <li key={m.id}><MeetupCard meetup={m} viewerId={user?.id ?? null} /></li>)}</ul>}
+        </section>
 
         {group.myRole && code && (
           <section aria-labelledby="code-heading" className={card}>

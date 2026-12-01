@@ -41,12 +41,12 @@ export class MeetupNotFoundError extends Error {
 }
 
 const MEETUP_COLUMNS =
-  "id, host_id, title, description, category, categories, location_name, latitude, longitude, starts_at, status, created_at, course_code, place_id, duration_minutes, ends_at";
+  "id, host_id, title, description, category, categories, location_name, latitude, longitude, starts_at, status, created_at, course_code, place_id, duration_minutes, ends_at, group_id, visibility";
 
 // `profiles!host_id` disambiguates the host relation from the many-to-many paths
 // through meetup_pecks / meetup_flaps. `(count)` returns an aggregate, not rows.
 const SUMMARY_SELECT =
-  `${MEETUP_COLUMNS}, host:profiles!host_id(display_name), pecks:meetup_pecks(count), flaps:meetup_flaps(count)`;
+  `${MEETUP_COLUMNS}, host:profiles!host_id(display_name), pecks:meetup_pecks(count), flaps:meetup_flaps(count), group:groups(id, name)`;
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FEED_LIMIT = 100;
@@ -55,6 +55,7 @@ type SummaryRow = Meetup & {
   host: { display_name: string } | { display_name: string }[] | null;
   pecks: { count: number }[] | null;
   flaps: { count: number }[] | null;
+  group: { id: string; name: string } | { id: string; name: string }[] | null;
 };
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
@@ -98,9 +99,10 @@ function toSummary(
   row: SummaryRow,
   reactions: { pecked: Set<string>; flapped: Set<string> },
 ): MeetupSummary {
-  const { host, pecks, flaps, ...meetup } = row;
+  const { host, pecks, flaps, group, ...meetup } = row;
   return {
     ...meetup,
+    group: (Array.isArray(group) ? group[0] : group) ?? null,
     host_display_name: hostName(host),
     attendee_count: 1 + firstCount(pecks), // host is an implicit participant
     flap_count: firstCount(flaps),
@@ -205,6 +207,9 @@ export async function createMeetup(input: CreateMeetupInput): Promise<Meetup> {
     .single<Meetup>();
 
   if (error) {
+    if (error.code === "42501" && error.hint === "group-member") {
+      throw new MeetupValidationError({ group_id: "You can only host for a group you’re in." });
+    }
     if (error.code === "42501") throw new AuthRequiredError("You are not allowed to create this meetup.");
     if (error.code === "23503" && error.message.includes("course_code")) {
       throw new MeetupValidationError({ course_code: `${result.value.course_code} isn’t a McGill course.` });
@@ -277,4 +282,27 @@ export async function cancelMeetup(id: string): Promise<void> {
     .select("id");
   if (error) throw new Error(`Failed to cancel meetup: ${error.message}`);
   if (data.length === 0) throw new MeetupNotFoundError("Meetup not found, or you are not its host.");
+}
+
+/** Upcoming and ongoing meetups of one group. RLS hides members-only ones from non-members. */
+export async function listGroupMeetups(groupId: string): Promise<MeetupSummary[]> {
+  if (getDataMode() === "mock" || !UUID_PATTERN.test(groupId)) return [];
+  const supabase = await createClient();
+  const userId = await currentUserId(supabase);
+  const { data, error } = await supabase
+    .from("meetups")
+    .select(SUMMARY_SELECT)
+    .eq("group_id", groupId)
+    .eq("status", "open")
+    .gt("ends_at", new Date().toISOString())
+    .order("starts_at", { ascending: true })
+    .limit(20)
+    .returns<SummaryRow[]>();
+  if (error) {
+    // Before migration 047 there is no group_id column: show nothing rather than break the page.
+    console.warn("listGroupMeetups failed", error.message);
+    return [];
+  }
+  const reactions = await userReactions(supabase, userId, data.map((row) => row.id));
+  return data.map((row) => toSummary(row, reactions));
 }

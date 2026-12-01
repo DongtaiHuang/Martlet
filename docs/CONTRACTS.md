@@ -157,6 +157,8 @@ removeGroupMember(id: string, userId: string): Promise<void>
 setGroupAdmin(id: string, userId: string, admin: boolean): Promise<void>             // owner
 ```
 
+`lib/meetups.ts` also has `listGroupMeetups(groupId): Promise<MeetupSummary[]>` (upcoming and ongoing; RLS hides members-only ones from non-members). `CreateMeetupInput` takes optional `group_id` and `visibility` (`"everyone"` default, or `"members"`, which needs a group); `MeetupSummary.group` is `{ id, name } | null` (ADR 0064).
+
 Server-only. Client-safe validation is in `lib/group-validation.ts` (`validateGroupFields`, `normalizeGroupCode`); preview mode returns a few open groups. Errors: `GroupError` with a message safe to show. The acting user always comes from the session; `userId` arguments name the member being removed or promoted, and the database checks the caller's role.
 
 ## Weather and feed layout

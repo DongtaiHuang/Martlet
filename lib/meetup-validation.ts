@@ -57,6 +57,9 @@ const createMeetupSchema = z.object({
   place_id: z.string().regex(/^[a-z0-9-]{2,60}$/).optional(),
   // How long it lasts (ADR 0060); the database also checks 15 to 720 minutes.
   duration_minutes: z.number().int().min(15, "Choose how long it lasts.").max(720, "Meetups last at most 12 hours.").optional(),
+  // A group meetup (ADR 0064); the database checks you are a member.
+  group_id: z.uuid().optional(),
+  visibility: z.enum(["everyone", "members"]).optional(),
   starts_at: z.string("Choose a start time.").min(1, "Choose a start time."),
   course_code: z.string().regex(COURSE_CODE_PATTERN, "Choose a course from the list.").nullish(),
 });
@@ -109,6 +112,8 @@ export function validateCreateMeetupInput(
   // The database also enforces this (meetups_course_only_for_study) and that the course exists.
   if (data.course_code && !data.categories.includes("study")) errors.course_code = "Only study meetups can have a course.";
 
+  if (data.visibility === "members" && !data.group_id) errors.visibility = "Members-only meetups need a group.";
+
   if (Object.keys(errors).length > 0) return { ok: false, errors };
 
   return {
@@ -118,6 +123,7 @@ export function validateCreateMeetupInput(
       ...(venue ? { public_venue_id: venue.id } : {}),
       ...(data.place_id !== undefined && !custom ? { place_id: data.place_id } : {}),
       ...(data.duration_minutes !== undefined ? { duration_minutes: data.duration_minutes } : {}),
+      ...(data.group_id ? { group_id: data.group_id, visibility: data.visibility ?? ("everyone" as const) } : {}),
       title: data.title,
       description: data.description,
       category: data.categories[0],

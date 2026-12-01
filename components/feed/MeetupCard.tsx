@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { ArrowUpRight, GraduationCap, Heart, MapPin, UsersRound } from "lucide-react";
+import { ArrowUpRight, GraduationCap, Heart, Lock, MapPin, UsersRound } from "lucide-react";
 import { FlapButton } from "@/components/social/FlapButton";
 import { PeckButton } from "@/components/social/PeckButton";
 import type { MeetupSummary } from "@/types/meetup";
@@ -42,6 +42,8 @@ export function MeetupCard({ meetup, viewerId = null }: MeetupCardProps) {
     <article className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border border-t-4 bg-surface p-5 shadow-sm ${accent} ${joined ? "border-brand-line ring-2 ring-brand-soft" : "border-line"}`}>
       <div className="flex flex-wrap items-center gap-1.5">
         {meetup.categories.map((category) => <MeetupCategoryBadge key={category} category={category} />)}
+        {meetup.group && <Link href={`/groups/${meetup.group.id}`} className="inline-flex max-w-full items-center gap-1 rounded-full bg-surface-muted px-2 py-0.5 text-xs font-semibold text-ink-soft hover:underline"><UsersRound aria-hidden="true" size={12} /><span className="truncate">{meetup.group.name}</span></Link>}
+        {meetup.visibility === "members" && <span className="inline-flex items-center gap-1 rounded-full bg-surface-muted px-2 py-0.5 text-xs font-semibold text-ink-soft"><Lock aria-hidden="true" size={12} />Members only</span>}
       </div>
       <p className="eyebrow mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
         {ongoing && <span className="rounded-full bg-ok-soft px-2 py-0.5 text-[11px] font-bold tracking-normal text-ok-ink normal-case ring-1 ring-ok-line">● Happening now · until {ends}</span>}
