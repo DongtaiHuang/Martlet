@@ -1,0 +1,87 @@
+-- More landmarks and places (53): 10 landmarks and 43 places across Montréal, from a list that was
+-- checked against the existing catalog (no duplicates by name or spot). Coordinates are from
+-- OpenStreetMap (© OpenStreetMap contributors, ODbL), or placed by hand for a few monuments.
+-- Added once (`on conflict do nothing`), so re-running never overwrites later moderator edits
+-- (ADR 0057, ADR 0059). Run after 040 and 042.
+begin;
+
+insert into public.landmarks (id, name, latitude, longitude, radius_m, challenge_prompt, description) values
+  ('old-montreal', 'Old Montréal (Vieux-Montréal)', 45.505700, -73.554500, 150,
+   'Take a photo on a cobblestone street with the old stone buildings around you.',
+   'Montréal''s historic district: cobblestone streets and 17th to 19th century stone architecture between the Old Port and downtown.'),
+  ('place-jacques-cartier', 'Place Jacques-Cartier', 45.507936, -73.552958, 90,
+   'Take a photo on the square with the terraces and the slope toward the river behind you.',
+   'The Old Port''s lively cobbled square, full of street performers, artists and terraces.'),
+  ('bonsecours-market', 'Bonsecours Market', 45.509583, -73.551341, 80,
+   'Take a photo in front of the silver dome of Marché Bonsecours.',
+   'A Neoclassical landmark (1847) with a silver dome on Rue Saint-Paul, now home to boutiques of local designers.'),
+  ('montreal-city-hall', 'Montréal City Hall', 45.508838, -73.554142, 80,
+   'Take a photo with the Second Empire facade of City Hall behind you.',
+   'Hôtel de Ville (1878), where de Gaulle declared "Vive le Québec libre" from the balcony in 1967.'),
+  ('place-darmes', 'Place d''Armes', 45.504800, -73.557500, 90,
+   'Take a photo at the Maisonneuve monument with the Basilica behind you.',
+   'The square honouring the city''s founder, ringed by Notre-Dame Basilica and the Banque de Montréal''s columns.'),
+  ('mary-queen-cathedral', 'Mary Queen of the World Cathedral', 45.499420, -73.568852, 80,
+   'Take a photo of the cathedral''s dome from the square outside.',
+   'A scaled-down version of St Peter''s in Rome, built in 1894 in the heart of downtown.'),
+  ('christ-church-cathedral', 'Christ Church Cathedral', 45.503705, -73.570106, 80,
+   'Take a photo with the spire of Christ Church Cathedral above you.',
+   'An Anglican Gothic Revival cathedral (1859) on Sainte-Catherine, famously rebuilt above a shopping mall.'),
+  ('jacques-cartier-bridge', 'Jacques Cartier Bridge', 45.523218, -73.547987, 150,
+   'Take a photo with the bridge''s steel arches behind you.',
+   'The 1930 steel bridge across the St. Lawrence, lit up at night in colours that change with the season.'),
+  ('farine-five-roses', 'Farine Five Roses Sign', 45.494600, -73.553000, 150,
+   'Take a photo of the red neon Farine Five Roses sign.',
+   'One of Montréal''s most recognisable neon signs, glowing above the old flour mill beside the Lachine Canal.'),
+  ('saint-patricks-basilica', 'Saint Patrick''s Basilica', 45.503676, -73.565188, 80,
+   'Take a photo with the facade of Saint Patrick''s Basilica behind you.',
+   'Montréal''s historic Irish church (1847) with a richly decorated interior just off René-Lévesque.')
+on conflict (id) do nothing;
+
+insert into public.places (id, name, kind, description, address, latitude, longitude) values
+  ('paquebot-beaubien', 'Paquebot', 'cafe', 'Creative coffee and a relaxed local crowd in Little Italy.', '211 Rue Beaubien Est', 45.532191, -73.606925),
+  ('cafe-saint-henri', 'Café Saint-Henri', 'cafe', 'A Montréal specialty coffee roaster in Saint-Henri.', '3632 Rue Notre-Dame Ouest', 45.479405, -73.580987),
+  ('dispatch-coffee', 'Dispatch Coffee', 'cafe', 'Local specialty coffee in a minimalist Little Italy space.', '267 Rue Saint-Zotique Ouest', 45.528966, -73.616140),
+  ('cafe-resonance', 'Café Résonance', 'cafe', 'Coffee, vegan food and live jazz in the Mile End.', '5175 Avenue du Parc', 45.520418, -73.597216),
+  ('le-depanneur-cafe', 'Le Dépanneur Café', 'cafe', 'A cosy Mile End café with a community feel.', '206 Rue Bernard Ouest', 45.524715, -73.604414),
+  ('cafe-bloom', 'Café Bloom', 'cafe', 'A beautiful café with creative brunch options in Pointe-Saint-Charles.', '1940 Rue Centre', 45.484139, -73.560048),
+  ('cafe-aunja', 'Café Aunja', 'cafe', 'Persian tea and coffee downtown, a short walk from campus.', '1448 Rue Sherbrooke Ouest', 45.497794, -73.580312),
+  ('melk-bar-a-cafe', 'Melk Bar à Café', 'cafe', 'A convenient specialty coffee stop downtown.', '1206 Rue Stanley', 45.498331, -73.571919),
+  ('boulangerie-guillaume', 'Boulangerie Guillaume', 'cafe', 'A popular Mile End bakery known for pastries and bread.', '5170 Boulevard Saint-Laurent', 45.523519, -73.594273),
+  ('fairmount-bagel', 'Fairmount Bagel', 'food', 'Historic Montréal-style bagels, open around the clock.', '74 Avenue Fairmount Ouest', 45.522892, -73.595231),
+  ('st-viateur-bagel', 'St-Viateur Bagel', 'food', 'Legendary wood-fired Montréal bagels, straight from the oven.', '263 Rue Saint-Viateur Ouest', 45.522717, -73.602006),
+  ('wilenskys', 'Wilensky''s Light Lunch', 'food', 'A classic old-school Montréal sandwich counter since 1932.', '34 Avenue Fairmount Ouest', 45.523317, -73.594830),
+  ('beautys-luncheonette', 'Beauty''s Luncheonette', 'food', 'An iconic Montréal diner and weekend brunch spot.', '93 Avenue du Mont-Royal Ouest', 45.519100, -73.587488),
+  ('joe-beef', 'Joe Beef', 'food', 'A famous Little Burgundy restaurant and culinary destination.', '2491 Rue Notre-Dame Ouest', 45.483094, -73.575213),
+  ('lexpress', 'L''Express', 'food', 'A classic French-style bistro on Rue Saint-Denis.', '3927 Rue Saint-Denis', 45.520310, -73.574383),
+  ('au-pied-de-cochon', 'Au Pied de Cochon', 'food', 'Famous Québec-inspired comfort food on the Plateau.', '536 Avenue Duluth Est', 45.522148, -73.574396),
+  ('damas', 'Damas', 'food', 'A renowned Syrian restaurant in Outremont.', '1201 Avenue Van Horne', 45.522578, -73.613405),
+  ('bouillon-bilk', 'Bouillon Bilk', 'food', 'Contemporary fine dining near Chinatown.', '1595 Boulevard Saint-Laurent', 45.511033, -73.565812),
+  ('toque', 'Toqué!', 'food', 'Celebrated Québec fine dining by the Place des Arts district.', '900 Place Jean-Paul-Riopelle', 45.502945, -73.561150),
+  ('satay-brothers', 'Satay Brothers', 'food', 'Popular Southeast Asian street food in Saint-Henri.', '3721 Rue Notre-Dame Ouest', 45.479273, -73.581831),
+  ('ma-poule-mouillee', 'Ma Poule Mouillée', 'food', 'Famous Portuguese chicken, and a poutine to go with it.', '969 Rue Rachel Est', 45.525156, -73.575247),
+  ('kem-coba', 'Kem CoBa', 'food', 'Iconic ice cream with Vietnamese-inspired flavours in the Mile End.', '60 Avenue Fairmount Ouest', 45.523087, -73.595052),
+  ('parc-maisonneuve', 'Parc Maisonneuve', 'park', 'A huge green space beside the Botanical Garden.', '4601 Rue Sherbrooke Est', 45.565128, -73.562229),
+  ('parc-sir-wilfrid-laurier', 'Parc Sir-Wilfrid-Laurier', 'park', 'A neighbourhood park with a summer pool, sports fields and picnic space.', '5200 Rue Brébeuf', 45.532080, -73.587848),
+  ('parc-outremont', 'Parc Outremont', 'park', 'A beautiful neighbourhood green space with a pond.', '1050 Avenue McEachran', 45.517986, -73.604671),
+  ('bois-de-liesse', 'Parc-nature du Bois-de-Liesse', 'park', 'Forest trails and nature exploration on the west island.', '9432 Boulevard Gouin Ouest', 45.502173, -73.766115),
+  ('cap-saint-jacques', 'Parc-nature du Cap-Saint-Jacques', 'park', 'A beach, forest trails and outdoor recreation at the island''s west tip.', '20099 Boulevard Gouin Ouest', 45.464934, -73.931567),
+  ('ile-de-la-visitation', 'Parc-nature de l''Île-de-la-Visitation', 'park', 'River views, a waterfall and walking trails in Ahuntsic.', '2425 Boulevard Gouin Est', 45.582207, -73.654039),
+  ('parc-frederic-back', 'Parc Frédéric-Back', 'park', 'A unique ecological park built on a former quarry.', '2235 Boulevard Pie-IX', 45.562820, -73.619558),
+  ('parc-rene-levesque', 'Parc René-Lévesque', 'park', 'Waterfront park in Lachine with sculptures and sunset views.', '398 Chemin du Canal', 45.428997, -73.683731),
+  ('montreal-insectarium', 'Montréal Insectarium', 'museum', 'An immersive insect museum beside the Botanical Garden.', '4581 Rue Sherbrooke Est', 45.561009, -73.558040),
+  ('musee-hospitalieres', 'Musée des Hospitalières de l''Hôtel-Dieu', 'museum', 'Medical history and Montréal heritage on the Plateau.', '201 Avenue des Pins Ouest', 45.513107, -73.577469),
+  ('mem-memoires', 'MEM – Centre des mémoires montréalaises', 'museum', 'Stories and memories of Montréalers, in the Quartier des spectacles.', '1210 Boulevard Saint-Laurent', 45.509406, -73.563166),
+  ('musee-metiers-art', 'Musée des maîtres et artisans du Québec', 'museum', 'Québec craftsmanship and traditional arts in Saint-Laurent.', '615 Avenue Sainte-Croix', 45.511693, -73.671333),
+  ('musee-de-lachine', 'Musée de Lachine', 'museum', 'Local heritage and art exhibitions by the canal.', '1 Chemin du Musée', 45.429971, -73.666358),
+  ('chateau-dufresne', 'Château Dufresne', 'museum', 'A Beaux-Arts mansion with decorative arts, near the Olympic Park.', '2929 Avenue Jeanne-d''Arc', 45.553902, -73.553894),
+  ('bota-bota', 'Bota Bota Spa', 'activity', 'A floating spa on the water with views of the Old Port.', 'Quai de l''Horloge', 45.498657, -73.551432),
+  ('mtl-zipline', 'MTL Zipline', 'activity', 'A zipline adventure across the Old Port.', 'Promenade du Vieux-Port', 45.509208, -73.550121),
+  ('croisieres-aml', 'Croisières AML', 'activity', 'Sightseeing cruises on the St. Lawrence River.', 'Quai Jacques-Cartier', 45.507300, -73.548800),
+  ('bell-centre', 'Bell Centre', 'activity', 'Canadiens hockey and the city''s big concerts.', '1909 Avenue des Canadiens-de-Montréal', 45.496030, -73.569436),
+  ('theatre-rialto', 'Théâtre Rialto', 'activity', 'A historic theatre for live performances in the Mile End.', '5723 Avenue du Parc', 45.523702, -73.604708),
+  ('fitz-bike-tours', 'Fitz Montréal Bike Tours', 'activity', 'Guided cycling tours around Old Montréal and beyond.', '125 Rue Saint-Paul Ouest', 45.504095, -73.555379),
+  ('ksf-montreal', 'KSF Montréal', 'activity', 'Kayaking and water sports on the Lachine Rapids.', '7770 Boulevard LaSalle', 45.426615, -73.595450)
+on conflict (id) do nothing;
+
+commit;
