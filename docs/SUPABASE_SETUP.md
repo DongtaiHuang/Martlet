@@ -70,6 +70,7 @@ In **SQL Editor**, paste and run each file once, in this order. It's filename or
 | 46 | `042_codify_live_places.sql` | The 47 places approved on the live database, codified for rebuilds (ADR 0059). On the live database it changes nothing | After `038`. Safe to re-run |
 | 47 | `043_meetup_duration.sql` | Meetup durations: `duration_minutes`, trigger-kept `ends_at`; join/flap until the end; guest view with ongoing meetups and `guest_past_meetups()`; cleanup counts from the end (ADR 0060) | After `039`. **Apply before deploying**: the app reads the new columns. Safe to re-run |
 | 48 | `044_place_coordinates.sql` | Fixes meetups at places: rounds place coordinates to 6 decimals (now and on save) and makes a place meetup copy the place's name and position (ADR 0062) | After `039` and `042`. Safe to re-run |
+| 49 | `045_groups.sql` | Groups: `groups`, `group_members`, members-only `group_invites`; `create_group`, `update_group`, `join_group`, `join_group_by_code`, `leave_group`, `delete_group`, `reset_group_code`, `remove_group_member`, `set_group_admin`, `group_member_list` (ADR 0063) | After `035`. Apply before deploying the app with Groups. Safe to re-run |
 
 **Production:** take a backup first, then have the database owner apply only the migrations that are missing. Check which ones are installed with the read-only queries in [DEPLOYMENT.md](DEPLOYMENT.md#supabase-readiness).
 
