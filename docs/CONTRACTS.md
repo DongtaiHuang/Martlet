@@ -141,6 +141,24 @@ purgeMyDeadCreatorWorkFiles(): Promise<number>
 
 Server-only. Kinds of work, limits and link helpers are in `lib/creator-catalog.ts` (client-safe); preview mode returns `lib/mock-creators.ts`. Reports reuse `reportContent("creator" | "creator_message", …)` from `lib/board.ts` (a creator report's id is the student's id). Errors: `CreatorError`. No payments.
 
+## Groups — `lib/groups.ts` (issue #42, ADR 0063)
+
+```typescript
+listGroups(): Promise<{ open: Group[]; mine: Group[] }>                              // mine includes invite-only groups
+getGroup(id: string): Promise<GroupPage | null>                                      // members and code only for members
+createGroup(fields: GroupFields): Promise<string>
+updateGroup(id: string, fields: GroupFields): Promise<void>                          // owner or admin
+joinGroup(id: string): Promise<void>                                                 // open groups
+joinGroupByCode(code: string): Promise<string>                                       // returns the group id
+leaveGroup(id: string): Promise<"left" | "deleted">                                  // the owner hands over; the last one out deletes
+deleteGroup(id: string): Promise<void>                                               // owner
+resetGroupCode(id: string): Promise<string>                                          // owner or admin
+removeGroupMember(id: string, userId: string): Promise<void>
+setGroupAdmin(id: string, userId: string, admin: boolean): Promise<void>             // owner
+```
+
+Server-only. Client-safe validation is in `lib/group-validation.ts` (`validateGroupFields`, `normalizeGroupCode`); preview mode returns a few open groups. Errors: `GroupError` with a message safe to show. The acting user always comes from the session; `userId` arguments name the member being removed or promoted, and the database checks the caller's role.
+
 ## Weather and feed layout
 
 - `lib/weather.ts` (issue #138, ADR 0032): `getCampusWeather(): Promise<Forecast | null>` fetches Open-Meteo for the fixed campus coordinates, cached 15 minutes; `null` when unreachable. Pure helpers: `parseForecast`, `forecastAt`, `upcomingHours`, `weatherTip`, `describeWeather`.

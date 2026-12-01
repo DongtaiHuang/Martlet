@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
-import { ChevronDown, LifeBuoy, LogOut, Monitor, Moon, Palette, ShieldCheck, Sprout, Sun, Trophy, UserRound } from "lucide-react";
+import { ChevronDown, LifeBuoy, LogOut, Monitor, Moon, Palette, ShieldCheck, Sprout, Sun, Trophy, UserRound, UsersRound } from "lucide-react";
 import { MARTY_TOUR_EVENT } from "@/components/martlet/MartyTour";
 import { signOut } from "@/app/auth/actions";
 import { myAchievements } from "@/app/achievements/actions";
@@ -67,6 +67,7 @@ export function AccountMenu({ name, moderator = false }: { name: string; moderat
           </div>
           <ul className="space-y-0.5 border-t border-line pt-1.5">
             <li><Link href="/profile" aria-current={here("/profile")} className={row}><UserRound aria-hidden="true" size={16} className="text-ink-muted" /> Your profile</Link></li>
+            <li><Link href="/groups#yours" className={row}><UsersRound aria-hidden="true" size={16} className="text-indigo-600 dark:text-indigo-300" /> Your groups</Link></li>
             <li><Link href="/progress" aria-current={here("/progress")} className={row}><Sprout aria-hidden="true" size={16} className="text-ok-ink" /> Progress</Link></li>
             <li>
               <Link href="/achievements" aria-current={here("/achievements")} className={row}>

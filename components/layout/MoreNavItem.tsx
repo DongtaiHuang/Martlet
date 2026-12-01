@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId } from "react";
-import { BookOpen, CarFront, ChevronDown, Club, Coins, Ellipsis, Gamepad2, LifeBuoy, Map, MapPinned, MessagesSquare, Newspaper, Palette, Store, TrendingUp, type LucideIcon } from "lucide-react";
+import { BookOpen, CarFront, ChevronDown, Club, Coins, Ellipsis, Gamepad2, LifeBuoy, Map, MapPinned, MessagesSquare, Newspaper, Palette, Store, TrendingUp, UsersRound, type LucideIcon } from "lucide-react";
 import { useMenu } from "./useMenu";
 import { MARTY_TOUR_EVENT } from "@/components/martlet/MartyTour";
 
@@ -10,6 +10,7 @@ import { MARTY_TOUR_EVENT } from "@/components/martlet/MartyTour";
 type Item = { href: string; label: string; icon: LucideIcon; tone: string };
 const sections: { title: string; items: Item[] }[] = [
   { title: "Community", items: [
+    { href: "/groups", label: "Groups", icon: UsersRound, tone: "text-indigo-700 dark:text-indigo-300" },
     { href: "/board", label: "Campus board", icon: MessagesSquare, tone: "text-brand-ink" },
     { href: "/marketplace", label: "Marketplace", icon: Store, tone: "text-orange-700 dark:text-orange-300" },
     { href: "/creators", label: "Creators", icon: Palette, tone: "text-fuchsia-700 dark:text-fuchsia-300" },
@@ -30,7 +31,7 @@ const sections: { title: string; items: Item[] }[] = [
 ];
 const allItems = sections.flatMap((section) => section.items);
 
-export const MORE_PATHS = ["/board", "/marketplace", "/creators", "/markets", "/coin", "/play", "/places", "/news", "/guide"];
+export const MORE_PATHS = ["/groups", "/board", "/marketplace", "/creators", "/markets", "/coin", "/play", "/places", "/news", "/guide"];
 
 /**
  * "More" in the nav: a button that opens a short menu of the remaining pages.

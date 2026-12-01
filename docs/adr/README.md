@@ -66,6 +66,7 @@ Short records of the significant decisions behind Martlet. Each ADR captures the
 | 0060 | [Meetup durations and past meetups](0060-meetup-duration.md) | Accepted |
 | 0061 | [More achievements and easter eggs](0061-more-achievements.md) | Accepted |
 | 0062 | [Rounded place coordinates, and place meetups copy the place](0062-place-coordinates.md) | Accepted |
+| 0063 | [Groups: open or invite-only, with an owner and admins](0063-groups.md) | Proposed |
 
 ## Adding a new ADR
 
