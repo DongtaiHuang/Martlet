@@ -18,6 +18,8 @@ import { DASHBOARD_COOKIE, parseLayout, visibleWidgets, type WidgetId } from "@/
 import { WeatherWidget, WeatherWidgetLoading } from "@/components/weather/WeatherWidget";
 import { TrendPanel, TrendPanelLoading } from "@/components/trends/TrendPanel";
 import { listMyCourses } from "@/lib/courses";
+import { listGroupsForYou } from "@/lib/groups";
+import { GroupsForYou } from "@/components/groups/GroupsForYou";
 import { listLandmarks } from "@/lib/landmarks";
 import { listMeetups, listPastMeetups } from "@/lib/meetups";
 import { endsAtMs } from "@/lib/meetup-window";
@@ -90,6 +92,8 @@ async function UpcomingMeetups() {
     // Used by the Study filter; an empty list just hides "My courses".
     viewer ? listMyCourses().then((courses) => courses.map((course) => course.code)).catch(() => []) : [],
   ]);
+  // "Groups for your courses" (ADR 0065); nothing if you have no courses or no matching group.
+  const groupsForYou = viewer ? await listGroupsForYou(myCourses).catch(() => []) : [];
   if (!upcoming) return <FeedUnavailable />;
 
   return (
@@ -101,6 +105,7 @@ async function UpcomingMeetups() {
         </p>
       )}
       {live && !viewer && <GuestBanner />}
+      <GroupsForYou groups={groupsForYou} />
       <MeetupFeed meetups={upcoming} viewerId={viewer?.id ?? null} myCourses={myCourses} />
     </>
   );

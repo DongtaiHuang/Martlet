@@ -74,6 +74,26 @@ export async function listGroups(): Promise<{ open: Group[]; mine: Group[] }> {
   return { open: groups.filter((g) => g.access === "open"), mine: groups.filter((g) => g.myRole) };
 }
 
+/**
+ * Open groups for the courses you're taking (ADR 0065), biggest first, leaving out groups you're in.
+ * Course codes come from your own list; RLS already hides invite-only and hidden groups.
+ */
+export async function listGroupsForYou(courseCodes: string[], limit = 3): Promise<Group[]> {
+  if (getDataMode() !== "live" || courseCodes.length === 0) return [];
+  const { supabase, userId } = await client();
+  if (!userId) return [];
+  const [rows, roles] = await Promise.all([
+    supabase.from("groups").select(COLUMNS).eq("access", "open").in("course_code", courseCodes.slice(0, 20))
+      .order("member_count", { ascending: false }).limit(limit + 30).returns<Row[]>(),
+    myRoles(supabase, userId),
+  ]);
+  if (rows.error) {
+    console.warn("listGroupsForYou failed", rows.error.message);
+    return [];
+  }
+  return rows.data.filter((row) => !roles.has(row.id)).slice(0, limit).map((row) => toGroup(row, null));
+}
+
 /** A group with its members and invite code when you're in it; null when hidden from you. */
 export async function getGroup(id: string): Promise<GroupPage | null> {
   if (getDataMode() !== "live") {

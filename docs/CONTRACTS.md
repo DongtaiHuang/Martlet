@@ -144,6 +144,7 @@ Server-only. Kinds of work, limits and link helpers are in `lib/creator-catalog.
 ## Groups — `lib/groups.ts` (issue #42, ADR 0063)
 
 ```typescript
+listGroupsForYou(courseCodes: string[], limit?: number): Promise<Group[]>             // open groups for your courses that you haven't joined (ADR 0065)
 listGroups(): Promise<{ open: Group[]; mine: Group[] }>                              // mine includes invite-only groups
 getGroup(id: string): Promise<GroupPage | null>                                      // members and code only for members
 createGroup(fields: GroupFields): Promise<string>

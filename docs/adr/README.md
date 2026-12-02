@@ -68,6 +68,7 @@ Short records of the significant decisions behind Martlet. Each ADR captures the
 | 0062 | [Rounded place coordinates, and place meetups copy the place](0062-place-coordinates.md) | Accepted |
 | 0063 | [Groups: open or invite-only, with an owner and admins](0063-groups.md) | Proposed |
 | 0064 | [Group meetups: everyone or members only](0064-group-meetups.md) | Proposed |
+| 0065 | [Groups for you: matching open groups to your courses](0065-groups-for-you.md) | Proposed |
 
 ## Adding a new ADR
 
