@@ -48,10 +48,10 @@ export function nextSeat(seats: readonly number[], current: number | null, dir: 
 
 export type CamPose = { position: [number, number, number]; look: [number, number, number] };
 
-/** Behind the car and a little above it, looking down the road, like the live chase camera. */
+/** Behind the car and a little above it, looking down the road like the live chase camera, aimed a bit low so the car sits clear of the controls. */
 export function followPose(s: GhostState): CamPose {
   const fx = Math.sin(s.heading), fz = Math.cos(s.heading);
-  return { position: [s.x - fx * 10.5, 4.4, s.z - fz * 10.5], look: [s.x + fx * 4, 1, s.z + fz * 4] };
+  return { position: [s.x - fx * 10.5, 4.4, s.z - fz * 10.5], look: [s.x + fx * 4, -3, s.z + fz * 4] };
 }
 
 export type Orbit = { yaw: number; pitch: number; dist: number; target: [number, number] };

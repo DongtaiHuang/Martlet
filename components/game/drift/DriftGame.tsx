@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Play } from "lucide-react";
 import { earn } from "@/components/achievements/earn";
 import { useMapColorMode } from "@/components/map/map-mode";
 import { Gamepad, HANDHELD_SCREEN, HANDHELD_SHELL, HandheldExit, useHandheld, type PadControl } from "@/components/pixel/Gamepad";
@@ -12,12 +13,15 @@ import { lngLatToWorld } from "@/lib/drift-map";
 import { DriftMinimap } from "./DriftMinimap";
 import { buildTrack, nearest, TRACK_WIDTH, type Track, driftAngle, forwardOf, onTrack as isOnTrack, RUN_SECONDS, speedOf, type Score } from "@/lib/drift";
 import {
-  createRaceAction, driftGhostsAction, finishRaceAction, joinRaceAction, leaveRaceAction, raceRoomAction, rematchRaceAction,
+  createRaceAction, driftGhostsAction, finishRaceAction, joinRaceAction, leaveRaceAction, raceReplayAction, raceRoomAction, rematchRaceAction,
   startDriftRunAction, startRaceAction, submitDriftRunAction,
 } from "@/app/play/drift/actions";
 import type { RaceFinish, RaceRoom } from "@/lib/drift-race";
 import { openRaceChannel, type RaceChannel, type RivalPose } from "@/lib/drift-race-channel";
 import { DriftRacePanel } from "./DriftRacePanel";
+import { ReplayControls } from "./ReplayControls";
+import { ReplayRig, type ReplayMode } from "./ReplayRig";
+import { clampOrbit, nextSeat, replayDuration, type Orbit, type Replay } from "@/lib/drift-replay";
 import { GHOST_HZ, encodeSample, ghostAt, type Ghost } from "@/lib/drift-ghost";
 import type { SubmitResult } from "@/lib/drift-scores";
 import { Coupe, PAINTS, type Paint } from "./Coupe";
@@ -63,11 +67,13 @@ function GhostCoupe({ paint }: { paint: Paint }) {
 type Rival = RivalPose & { at: number };
 const RIVAL_STALE_MS = 3000;
 
-function World({ engine, trackId, phase, paint, onHud, onFinish, mapRef, buildingsRef, recordRef, ghost, rivalsRef, rivalPaints, onPose }: {
+function World({ engine, trackId, phase, paint, onHud, onFinish, mapRef, buildingsRef, recordRef, ghost, rivalsRef, rivalPaints, onPose, replaying }: {
   engine: DriftEngine; trackId: TrackId; phase: Phase; paint: Paint; onHud: (h: Hud) => void; onFinish: () => void;
   mapRef: React.RefObject<MapLibre | null>; buildingsRef: React.RefObject<NamedOutline[]>; recordRef: React.RefObject<number[]>; ghost: Ghost | null;
   rivalsRef: React.RefObject<Map<number, Rival>>; rivalPaints: { seat: number; paint: number }[];
   onPose: (pose: { x: number; z: number; h: number; s: number; t: number }) => void;
+  /** A finished race is being watched back (ADR 0067): ReplayRig owns the cars and the camera. */
+  replaying: boolean;
 }) {
   const rivalCars = useRef(new Map<number, THREE.Group>());
   const ghostCar = useRef<THREE.Group>(null);
@@ -95,6 +101,13 @@ function World({ engine, trackId, phase, paint, onHud, onFinish, mapRef, buildin
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
+    if (replaying) {
+      if (car.current) car.current.visible = false;
+      if (ghostCar.current) ghostCar.current.visible = false;
+      for (const group of rivalCars.current.values()) group.visible = false;
+      return;
+    }
+    if (car.current && !car.current.visible) car.current.visible = true;
     if (phase === "running" && engine.advance(dt)) onFinish();
     // Record the run for its ghost (ADR 0050): 10 samples a second, with the banked score so the
     // replay's score never goes down.
@@ -303,6 +316,18 @@ export default function DriftGame({ signedIn }: { signedIn: boolean }) {
   const [raceFinish, setRaceFinish] = useState<RaceFinish | null>(null);
   const [rivalPaints, setRivalPaints] = useState<{ seat: number; paint: number }[]>([]);
   const rivalsRef = useRef(new Map<number, Rival>());
+  // Watching a finished race back (ADR 0067).
+  const [replay, setReplay] = useState<Replay | null>(null);
+  const [replayMode, setReplayMode] = useState<ReplayMode>("follow");
+  const [followSeat, setFollowSeat] = useState<number | null>(null);
+  const [replayPlaying, setReplayPlaying] = useState(true);
+  const [replaySpeed, setReplaySpeed] = useState(1);
+  const [replayT, setReplayT] = useState(0);
+  const [replayBusy, setReplayBusy] = useState(false);
+  const [replayError, setReplayError] = useState<string | null>(null);
+  const replayClock = useRef(0);
+  const orbitRef = useRef<Orbit>(clampOrbit({ yaw: 0, pitch: 0.7, dist: 30, target: [0, 0] }));
+  const reduceMotion = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
   const channelRef = useRef<RaceChannel | null>(null);
   const offsetRef = useRef(0); // server clock minus this browser's
   const racing = useRef(false); // the current run is a race
@@ -312,6 +337,48 @@ export default function DriftGame({ signedIn }: { signedIn: boolean }) {
   const paintIndex = Math.max(0, PAINTS.findIndex((p) => p.name === paint.name));
   const paintRef = useRef(0);
   useEffect(() => { mySeatRef.current = mySeat; paintRef.current = paintIndex; }, [mySeat, paintIndex]);
+  // A replay belongs to the race that just finished: gone once the room moves on.
+  const activeReplay = replay && room?.status === "done" && replay.code === room.code ? replay : null;
+  const replayPaints = useMemo(() => {
+    const m = new Map<number, Paint>();
+    for (const r of rivalPaints) m.set(r.seat, PAINTS[r.paint] ?? PAINTS[0]);
+    if (mySeat) m.set(mySeat, paint);
+    return m;
+  }, [rivalPaints, mySeat, paint]);
+  async function watchReplay() {
+    setReplayBusy(true); setReplayError(null);
+    const reply = await raceReplayAction();
+    setReplayBusy(false);
+    if (reply.error) { setReplayError(reply.error); return; }
+    if (!reply.replay || reply.replay.players.length === 0) { setReplayError("No replay for that race: none of the runs could be checked."); return; }
+    replayClock.current = 0; setReplayT(0); setReplayPlaying(true); setReplaySpeed(1); setReplayMode("follow");
+    setFollowSeat(reply.replay.players.find((p) => p.seat === mySeat)?.seat ?? reply.replay.players[0].seat);
+    setReplay(reply.replay);
+  }
+  const togglePlay = () => {
+    if (!activeReplay) return;
+    if (!replayPlaying && replayClock.current >= replayDuration(activeReplay.players)) { replayClock.current = 0; setReplayT(0); }
+    setReplayPlaying(!replayPlaying);
+  };
+  const swapSeat = (dir: 1 | -1) => {
+    if (!activeReplay) return;
+    setReplayMode("follow");
+    setFollowSeat((cur) => nextSeat(activeReplay.players.map((p) => p.seat), cur, dir));
+  };
+  // Replay keys: Space plays or pauses, [ and ] swap the driver being followed.
+  useEffect(() => {
+    if (!activeReplay) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLElement && e.target.closest("button, input, select, textarea")) return;
+      if (e.key === " ") { e.preventDefault(); togglePlay(); }
+      else if (e.key === "[") swapSeat(-1);
+      else if (e.key === "]") swapSeat(1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // togglePlay and swapSeat only read the values listed here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeReplay, replayPlaying]);
   // Mirrors racing.current for rendering.
   const [inRace, setInRace] = useState(false);
   const setRacing = (on: boolean) => { racing.current = on; setInRace(on); };
@@ -441,7 +508,7 @@ export default function DriftGame({ signedIn }: { signedIn: boolean }) {
     setRacing(true);
     const startsLocal = Date.parse(startsAt) - offsetRef.current;
     engine.reset();
-    setResult(null); setRaceFinish(null);
+    setResult(null); setRaceFinish(null); setReplay(null); setReplayError(null);
     setHud(emptyHud(trackId));
     recordRef.current = [];
     runId.current = null;
@@ -484,7 +551,12 @@ export default function DriftGame({ signedIn }: { signedIn: boolean }) {
         <hemisphereLight args={["#ffffff", "#4b6b3a", 1.1]} />
         <directionalLight position={[80, 120, 40]} intensity={1.6} />
         <World engine={engine} trackId={trackId} phase={phase} paint={paint} onHud={setHud} onFinish={() => void finish()} mapRef={mapRef} buildingsRef={buildingsRef} recordRef={recordRef} ghost={ghost}
-          rivalsRef={rivalsRef} rivalPaints={rivalPaints} onPose={sendPose} />
+          rivalsRef={rivalsRef} rivalPaints={rivalPaints} onPose={sendPose} replaying={Boolean(activeReplay)} />
+        {activeReplay && (
+          <ReplayRig replay={activeReplay} clockRef={replayClock} playing={replayPlaying} speed={replaySpeed} mode={replayMode} followSeat={followSeat}
+            orbitRef={orbitRef} paints={replayPaints} mapRef={mapRef} reduceMotion={reduceMotion} onSeat={setFollowSeat}
+            onTick={(t, ended) => { setReplayT(t); if (ended) setReplayPlaying(false); }} />
+        )}
       </Canvas>
 
       {/* HUD */}
@@ -550,13 +622,19 @@ export default function DriftGame({ signedIn }: { signedIn: boolean }) {
         </button>
       )}
 
+      {activeReplay && (
+        <ReplayControls replay={activeReplay} t={replayT} playing={replayPlaying} speed={replaySpeed} mode={replayMode} followSeat={followSeat} paints={replayPaints}
+          onPlay={togglePlay} onSeek={(t) => { replayClock.current = t; setReplayT(t); }} onSpeed={setReplaySpeed}
+          onMode={setReplayMode} onSeat={(seat) => { setFollowSeat(seat); setReplayMode("follow"); }} onClose={() => setReplay(null)} />
+      )}
+
       {/* Overlays */}
       {phase === "countdown" && (
         <p key={count} className="bj-land absolute inset-0 grid place-items-center text-8xl font-extrabold text-white drop-shadow-lg" aria-live="assertive">
           {count > 3 ? <span className="text-3xl">Get ready… {count}</span> : count}
         </p>
       )}
-      {(phase === "ready" || phase === "paused" || phase === "done") && (
+      {(phase === "ready" || phase === "paused" || phase === "done") && !activeReplay && (
         <div className="absolute inset-0 z-20 overflow-y-auto overscroll-contain bg-black/35 p-3 sm:p-4">
           {handheld && <HandheldExit onExit={exitHandheld} />}
           <div className="grid min-h-full place-items-center">
@@ -577,6 +655,13 @@ export default function DriftGame({ signedIn }: { signedIn: boolean }) {
                   ))}
                 </ol>
                 {room.status !== "done" && <p className="mt-2 text-xs text-ink-muted">Waiting for everyone to finish…</p>}
+                {room.status === "done" && (
+                  <button type="button" disabled={replayBusy} onClick={() => void watchReplay()}
+                    className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-line-strong px-4 text-sm font-bold hover:border-brand disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                    <Play aria-hidden="true" size={16} /> {replayBusy ? "Loading…" : "Watch replay"}
+                  </button>
+                )}
+                {replayError && <p role="alert" className="mt-2 text-sm font-semibold text-brand-ink">{replayError}</p>}
               </div>
             ) : room && phase !== "paused" ? (
               <>
