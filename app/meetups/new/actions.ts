@@ -37,7 +37,8 @@ export async function submitMeetup(_previous: CreateState, formData: FormData): 
     // Say what was wrong (like the edit form does); only real outages get the generic message.
     if (error instanceof MeetupValidationError) {
       console.warn("Meetup creation rejected", error.fieldErrors);
-      const { course_code, starts_at, location_name, duration_minutes, form } = error.fieldErrors;
+      const { course_code, starts_at, location_name, duration_minutes, group_id, form } = error.fieldErrors;
+      if (group_id) return { message: group_id, fields: { group: [group_id] } };
       if (course_code) return { message: "Check the highlighted fields.", fields: { course_code: [course_code] } };
       if (starts_at) return { message: "Check the highlighted fields.", fields: { startsAt: [starts_at] } };
       if (location_name) return { message: location_name, fields: { location: [location_name] } };

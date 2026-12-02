@@ -42,15 +42,18 @@ export interface MeetupFormInitial {
 }
 
 /** `preset` pre-fills a new meetup, e.g. from a Campus Board skill post (issue #118). */
-export function MeetupForm({ myCourses = [], edit, preset, places = [] }: {
-  myCourses?: Course[]; edit?: { meetupId: string; initial: MeetupFormInitial }; preset?: { title?: string; categories?: MeetupCategory[]; location?: string };
+export function MeetupForm({ myCourses = [], edit, preset, places = [], myGroups = [] }: {
+  myCourses?: Course[]; edit?: { meetupId: string; initial: MeetupFormInitial }; preset?: { title?: string; categories?: MeetupCategory[]; location?: string; group?: string };
   /** Approved places (ADR 0055), offered next to campus locations. */
   places?: PickablePlace[];
+  /** Groups you are in (ADR 0064): a new meetup can be made for one of them. */
+  myGroups?: { id: string; name: string }[];
 }) {
   const action = useMemo(() => (edit ? submitMeetupEdit.bind(null, edit.meetupId) : submitMeetup), [edit]);
   const [state, dispatch, pending] = useActionState(action, {});
   const initial = edit?.initial;
   const [categories, setCategories] = useState<MeetupCategory[]>(initial?.categories ?? preset?.categories ?? []);
+  const [groupId, setGroupId] = useState(preset?.group ?? "");
   const [initialCourse, setInitialCourse] = useState(initial?.course ?? null);
   const startsAtRef = useRef<HTMLInputElement>(null);
   // Show the saved start time in the visitor's own time zone (only known in the browser).
@@ -181,6 +184,23 @@ export function MeetupForm({ myCourses = [], edit, preset, places = [] }: {
           </select>
           <p className="mt-1 text-sm text-ink-muted">People can still join while it’s happening, until it ends.</p>
         </div>
+        {!edit && myGroups.length > 0 && (
+          <div>
+            <label htmlFor="group" className="font-semibold">For a group <span className="text-sm font-normal text-ink-subtle">(optional)</span></label>
+            <select id="group" name="group" value={groupId} onChange={(e) => setGroupId(e.target.value)} className={fieldStyle}>
+              <option value="">Not for a group</option>
+              {myGroups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+            </select>
+            {groupId && (
+              <fieldset className="mt-3 space-y-2">
+                <legend className="text-sm font-semibold">Who can see it?</legend>
+                <label className="flex items-start gap-2 text-sm"><input type="radio" name="visibility" value="everyone" defaultChecked className="mt-1" /><span><b>Everyone</b>: shown in the feed with the group’s name. Group members get a notice.</span></label>
+                <label className="flex items-start gap-2 text-sm"><input type="radio" name="visibility" value="members" className="mt-1" /><span><b>Members only</b>: only people in the group can see and join it.</span></label>
+              </fieldset>
+            )}
+            <FieldError name="group" fields={state.fields} />
+          </div>
+        )}
         {state.message && <p role="alert" className="rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand-ink-strong">{state.message}</p>}
         <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold text-on-brand hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:w-auto">
           {edit ? (pending ? "Saving changes…" : "Save changes") : (pending ? "Creating meetup…" : "Create meetup")} <ArrowRight aria-hidden="true" size={17} />

@@ -23,16 +23,21 @@ export interface Meetup {
   /** How long it lasts and when it ends (ADR 0060). Students can join until it ends. */
   duration_minutes?: number;
   ends_at?: string;
+  /** The group it was made for, and who sees it (ADR 0064). Null/"everyone" for ordinary meetups. */
+  group_id?: string | null;
+  visibility?: "everyone" | "members";
 }
 
 export type CreateMeetupInput = Pick<
   Meetup,
   "title" | "description" | "categories" | "location_name" |
   "latitude" | "longitude" | "starts_at" | "course_code"
-> & { public_venue_id?: string; place_id?: string; location_type?: "catalog" | "custom"; duration_minutes?: number };
+> & { public_venue_id?: string; place_id?: string; location_type?: "catalog" | "custom"; duration_minutes?: number; group_id?: string; visibility?: "everyone" | "members" };
 
 export interface MeetupSummary extends Meetup {
   host_display_name: string;
+  /** The group badge; only groups you can see (open ones, or yours). */
+  group?: { id: string; name: string } | null;
   attendee_count: number;
   flap_count: number;
   has_pecked: boolean;

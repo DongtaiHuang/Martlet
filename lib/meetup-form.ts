@@ -27,6 +27,9 @@ export const meetupFormSchema = z.object({
     .refine((value) => Date.parse(value) > Date.now(), "Choose a start time in the future."),
   // Optional McGill course; checked below and by the database.
   course_code: z.string().regex(COURSE_CODE_PATTERN, "Choose a course from the list.").nullable(),
+  // Optional group (ADR 0064); empty means a normal meetup.
+  group: z.union([z.uuid(), z.literal("")]),
+  visibility: z.enum(["everyone", "members"]),
 }).refine((input) => !input.course_code || input.categories.includes("study"), {
   path: ["course_code"],
   message: "Only study meetups can have a course.",
@@ -53,12 +56,14 @@ export function parseMeetupForm(formData: FormData, place: PlaceChoice | null = 
     duration: formData.get("duration") ?? DEFAULT_DURATION,
     startsAt: formData.get("startsAt"),
     course_code: formData.get("course_code") || null,
+    group: formData.get("group") ?? "",
+    visibility: formData.get("visibility") === "members" ? "members" : "everyone",
   });
   if (!parsed.success) {
     return { ok: false, state: { message: "Check the highlighted fields.", fields: z.flattenError(parsed.error).fieldErrors } };
   }
 
-  const { title, description, categories, location, customLocation, startsAt, course_code, duration } = parsed.data;
+  const { title, description, categories, location, customLocation, startsAt, course_code, duration, group, visibility } = parsed.data;
   const custom = location === OTHER_LOCATION;
   const placeId = placeIdOf(location);
   if (placeId && place?.id !== placeId) {
@@ -79,6 +84,7 @@ export function parseMeetupForm(formData: FormData, place: PlaceChoice | null = 
       longitude: spot?.longitude ?? null,
       starts_at: startsAt,
       duration_minutes: duration,
+      ...(group ? { group_id: group, visibility } : {}),
       course_code,
     },
   };

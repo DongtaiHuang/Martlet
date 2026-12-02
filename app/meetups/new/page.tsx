@@ -7,20 +7,27 @@ import { listMyCourses } from "@/lib/courses";
 import { MEETUP_CATEGORIES, type MeetupCategory } from "@/lib/meetup-categories";
 import { getDataMode } from "@/lib/supabase/env";
 import { listPlaces } from "@/lib/places";
+import { listGroups } from "@/lib/groups";
 import { PLACE_PREFIX } from "@/lib/meetup-form";
 
 export const dynamic = "force-dynamic";
 
-export default async function CreateMeetupPage({ searchParams }: { searchParams: Promise<{ title?: string | string[]; category?: string | string[]; place?: string | string[] }> }) {
+export default async function CreateMeetupPage({ searchParams }: { searchParams: Promise<{ title?: string | string[]; category?: string | string[]; place?: string | string[]; group?: string | string[] }> }) {
   // Optional pre-fill, e.g. "Host it as a meetup" on a Campus Board skill post (issue #118).
   // ?place=<id> comes from "Host a meetup here" on a place page (ADR 0055).
-  const { title, category, place } = await searchParams;
+  const { title, category, place, group } = await searchParams;
   const presetTitle = typeof title === "string" ? title.trim().slice(0, 80) : undefined;
   const presetCategory = typeof category === "string" && (MEETUP_CATEGORIES as readonly string[]).includes(category) ? [category as MeetupCategory] : undefined;
   const viewer = await getMeetupViewer();
   const isMockMode = getDataMode() === "mock";
   // Quick picks for the course field; if courses aren't set up, the search box still shows.
-  const [myCourses, places] = await Promise.all([viewer ? listMyCourses().catch(() => []) : Promise.resolve([]), listPlaces()]);
+  const [myCourses, places, myGroups] = await Promise.all([
+    viewer ? listMyCourses().catch(() => []) : Promise.resolve([]),
+    listPlaces(),
+    viewer ? listGroups().then((g) => g.mine.map(({ id, name }) => ({ id, name }))).catch(() => []) : Promise.resolve([]),
+  ]);
+  // ?group=<id> comes from "Host a meetup" on a group page; only groups you're in are offered.
+  const presetGroup = typeof group === "string" && myGroups.some((g) => g.id === group) ? group : undefined;
   const presetPlace = typeof place === "string" && places.some((p) => p.id === place) ? `${PLACE_PREFIX}${place}` : undefined;
 
   return (
@@ -43,7 +50,7 @@ export default async function CreateMeetupPage({ searchParams }: { searchParams:
             )}
           </div>
         )}
-        <div className="mt-5"><MeetupForm myCourses={myCourses} places={places} preset={{ title: presetTitle || undefined, categories: presetCategory, location: presetPlace }} /></div>
+        <div className="mt-5"><MeetupForm myCourses={myCourses} places={places} myGroups={myGroups} preset={{ title: presetTitle || undefined, categories: presetCategory, location: presetPlace, group: presetGroup }} /></div>
       </main>
     </div>
   );
