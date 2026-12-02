@@ -11,7 +11,7 @@ import { categories, categoryValues } from "@/components/feed/categories";
 import { landmarkMarker, landmarkPopupContent } from "./landmark-markers";
 import { meetupMarker, placeMarker, placePopupContent } from "./pixel-markers";
 import type { Place } from "@/lib/places";
-import { PLACE_KIND_INFO } from "@/lib/place-kinds";
+import { PLACE_KINDS, PLACE_KIND_INFO, type PlaceKind } from "@/lib/place-kinds";
 import { openedLandmark, watchMapAngle } from "./map-achievements";
 import { POPUP_MAX_WIDTH, buildPopup } from "./popup-content";
 import { CAMPUS_CENTER, CAMPUS_MAP_FRAME, MARKER_COLORS, createCampusMap } from "./map-config";
@@ -59,14 +59,21 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS, places =
   const router = useRouter();
   const [active, setActive] = useState<MeetupCategory | "all">("all");
   const [layer, setLayer] = useState<"all" | "meetups" | "landmarks" | "places">("all");
+  const [placeKind, setPlaceKind] = useState<PlaceKind | "all">("all");
   const showMeetups = layer === "all" || layer === "meetups";
+  // Kind chips only appear on the Places layer, and only for kinds that have a place.
+  const showPlaceKinds = layer === "places";
+  const presentKinds = useMemo(() => new Set(places.map((p) => p.kind)), [places]);
 
   const visible = useMemo(() => {
     if (!showMeetups) return [];
     return filterMeetupsByCategory(meetups, active);
   }, [meetups, active, showMeetups]);
   const shownLandmarks = useMemo(() => (layer === "all" || layer === "landmarks" ? landmarks : NO_LANDMARKS), [landmarks, layer]);
-  const shownPlaces = useMemo(() => (layer === "all" || layer === "places" ? places : NO_PLACES), [places, layer]);
+  const shownPlaces = useMemo(() => {
+    if (layer === "places") return placeKind === "all" ? places : places.filter((p) => p.kind === placeKind);
+    return layer === "all" ? places : NO_PLACES;
+  }, [places, layer, placeKind]);
   const mapped = useMemo(() => visible.filter(hasMeetupCoordinates), [visible]);
   const unmapped = visible.filter((meetup) => !hasMeetupCoordinates(meetup));
   const googlePins = useMemo(() => hasGoogleMaps ? [
@@ -206,6 +213,18 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS, places =
           {categoryValues.filter((c) => present.has(c)).map((c) => (
             <button key={c} type="button" aria-pressed={active === c} onClick={() => setActive(c)} className={`${chip} ${chipState(active === c)}`}>
               {categories[c].label}
+            </button>
+          ))}
+        </div>
+      )}
+      {showPlaceKinds && (
+        <div role="group" aria-label="Filter places by type" className="mb-4 flex flex-wrap gap-2">
+          <button type="button" aria-pressed={placeKind === "all"} onClick={() => setPlaceKind("all")} className={`${chip} ${chipState(placeKind === "all")}`}>
+            All types
+          </button>
+          {PLACE_KINDS.filter((k) => presentKinds.has(k)).map((k) => (
+            <button key={k} type="button" aria-pressed={placeKind === k} onClick={() => setPlaceKind(k)} className={`${chip} ${chipState(placeKind === k)}`}>
+              {PLACE_KIND_INFO[k].plural}
             </button>
           ))}
         </div>
