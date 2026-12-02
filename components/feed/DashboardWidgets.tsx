@@ -8,6 +8,9 @@ import {
   type DashboardLayout, type WidgetId,
 } from "@/lib/dashboard";
 
+/** Shown in the phone strip above the feed instead (TodayStrip), so hidden here below lg. */
+const MOBILE_HIDDEN = new Set<WidgetId>(["weather", "daily"]);
+
 /** Saved for a year on this device; read by app/meetups/page.tsx on the server. */
 function persistLayout(layout: DashboardLayout) {
   document.cookie = `${DASHBOARD_COOKIE}=${serializeLayout(layout)}; path=/; max-age=31536000; samesite=lax`;
@@ -71,7 +74,7 @@ export function DashboardWidgets({ initial, slots }: { initial: DashboardLayout;
           <p className="mt-0.5 text-xs text-ink-muted">Drag widgets, or use the arrows. Saved on this device.</p>
           <label className="mt-3 flex min-h-11 items-center gap-2.5 rounded-xl bg-surface px-3 text-sm font-semibold text-ink-soft">
             <input type="checkbox" checked={layout.hero} onChange={() => save({ ...layout, hero: !layout.hero }, layout.hero ? "Photo carousel hidden." : "Photo carousel shown.")} className="size-4 accent-[var(--m-brand)]" />
-            Photo carousel at the top
+            Photo carousel (guests and first visit)
           </label>
           <ul aria-label="Widgets" className="mt-2 space-y-1.5">
             {layout.order.map((id, index) => {
@@ -103,7 +106,7 @@ export function DashboardWidgets({ initial, slots }: { initial: DashboardLayout;
           // While customizing, widgets can be dragged directly; their own links and buttons are paused.
           <div
             key={id} {...dragProps(id)}
-            className={`[&>*]:mt-0! ${editing ? "cursor-grab rounded-2xl outline-2 outline-offset-4 outline-dashed outline-brand-line [&>*]:pointer-events-none" : ""} ${dragging === id ? "opacity-50" : ""}`}
+            className={`[&>*]:mt-0! ${MOBILE_HIDDEN.has(id) && !editing ? "hidden lg:block" : ""} ${editing ? "cursor-grab rounded-2xl outline-2 outline-offset-4 outline-dashed outline-brand-line [&>*]:pointer-events-none" : ""} ${dragging === id ? "opacity-50" : ""}`}
           >
             {slots[id]}
           </div>

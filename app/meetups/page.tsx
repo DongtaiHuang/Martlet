@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowRight, FlaskConical, Gamepad2, LogIn } from "lucide-react";
-import type { LandmarkSummary } from "@/types/landmark";
 import { FeedUnavailable } from "@/components/feed/FeedUnavailable";
 import { FeedViewToggle, type FeedView } from "@/components/feed/FeedViewToggle";
 import { MeetupFeed } from "@/components/feed/MeetupFeed";
 import { HeroCarousel } from "@/components/feed/HeroCarousel";
-import { LandmarkFeedList } from "@/components/landmarks/LandmarkFeedList";
+import { MarkVisited, VISITED_COOKIE } from "@/components/feed/MarkVisited";
+import { TodayStrip } from "@/components/feed/TodayStrip";
 import { DailyCard } from "@/components/news/DailyCard";
 import { NewsPreview } from "@/components/news/NewsPreview";
 import { FlightLeaderboard } from "@/components/game/FlightLeaderboard";
@@ -20,7 +21,6 @@ import { TrendPanel, TrendPanelLoading } from "@/components/trends/TrendPanel";
 import { listMyCourses } from "@/lib/courses";
 import { listGroupsForYou } from "@/lib/groups";
 import { GroupsForYou } from "@/components/groups/GroupsForYou";
-import { listLandmarks } from "@/lib/landmarks";
 import { listMeetups, listPastMeetups } from "@/lib/meetups";
 import { endsAtMs } from "@/lib/meetup-window";
 import { PastMeetupList } from "@/components/feed/PastMeetupList";
@@ -57,18 +57,6 @@ function GuestBanner() {
       </div>
     </div>
   );
-}
-
-async function FeedLandmarks() {
-
-  let landmarks: LandmarkSummary[];
-  try {
-    landmarks = await listLandmarks();
-  } catch (error) {
-    console.error("Failed to load landmarks for the feed", error);
-    return <FeedUnavailable subject="landmarks" />;
-  }
-  return <LandmarkFeedList landmarks={landmarks} />;
 }
 
 async function PastMeetups() {
@@ -135,12 +123,18 @@ export default async function MeetupsPage({
   searchParams: Promise<{ view?: string | string[]; trend?: string | string[] }>;
 }) {
   const params = await searchParams;
-  const view: FeedView = params.view === "landmarks" ? "landmarks" : params.view === "past" ? "past" : "meetups";
+  // Landmarks left the feed toggle; old links go to their own page.
+  if (params.view === "landmarks") redirect("/landmarks");
+  const view: FeedView = params.view === "past" ? "past" : "meetups";
   const trendParam = Array.isArray(params.trend) ? params.trend[0] : params.trend;
   const trend: TrendType | null = isValidTrendType(trendParam) ? trendParam : null;
   // The student's widget order (issue #46, ADR 0031). Only visible widgets are rendered, so
   // hidden ones don't fetch anything.
-  const layout = parseLayout((await cookies()).get(DASHBOARD_COOKIE)?.value);
+  const cookieStore = await cookies();
+  const layout = parseLayout(cookieStore.get(DASHBOARD_COOKIE)?.value);
+  // The photo hero is for guests and first visits; signed-in returning students go straight to meetups.
+  const viewer = getDataMode() === "live" ? await getCurrentUser().catch(() => null) : null;
+  const showHero = layout.hero && (!viewer || !cookieStore.get(VISITED_COOKIE));
   const shown = new Set(visibleWidgets(layout));
   const widgets: Record<WidgetId, () => React.ReactNode> = {
     weather: () => <Suspense fallback={<WeatherWidgetLoading />}><WeatherWidget /></Suspense>,
@@ -168,14 +162,16 @@ export default async function MeetupsPage({
     <div className="min-h-screen bg-canvas text-ink">
       <MartletNav />
       <main className="mx-auto max-w-6xl px-4 pt-5 pb-12 sm:px-8 sm:pt-8">
-        {layout.hero && <HeroCarousel />}
-        <div className={`${layout.hero ? "mt-8 sm:mt-10" : ""} gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_340px]`}>
+        <MarkVisited />
+        {showHero ? <HeroCarousel /> : <h1 className="sr-only">McGill Martlet</h1>}
+        <Suspense fallback={null}><TodayStrip /></Suspense>
+        <div className={`mt-6 gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_340px]`}>
           <section aria-labelledby="feed-heading">
-            <h2 id="feed-heading" className="sr-only">{view === "landmarks" ? "Landmarks" : view === "past" ? "Past meetups" : "Upcoming meetups"}</h2>
+            <h2 id="feed-heading" className="sr-only">{view === "past" ? "Past meetups" : "Upcoming meetups"}</h2>
             <FeedViewToggle view={view} />
             {/* key: show the loading state again when switching views */}
             <Suspense key={view} fallback={<FeedLoading subject={view} />}>
-              {view === "landmarks" ? <FeedLandmarks /> : view === "past" ? <PastMeetups /> : <UpcomingMeetups />}
+              {view === "past" ? <PastMeetups /> : <UpcomingMeetups />}
             </Suspense>
           </section>
           <aside aria-label="Campus widgets" className="mt-10 lg:mt-0">

@@ -1,15 +1,14 @@
 import Link from "next/link";
-import { CalendarDays, History, Landmark } from "lucide-react";
+import { CalendarDays, History } from "lucide-react";
 
-export type FeedView = "meetups" | "past" | "landmarks";
+export type FeedView = "meetups" | "past";
 
 const OPTIONS = [
   { view: "meetups" as const, href: "/meetups", label: "Upcoming", icon: CalendarDays },
   { view: "past" as const, href: "/meetups?view=past", label: "Past", icon: History },
-  { view: "landmarks" as const, href: "/meetups?view=landmarks", label: "Landmarks", icon: Landmark },
 ];
 
-/** "Upcoming / Past / Landmarks" switch. The choice lives in the URL (?view=past, ?view=landmarks). */
+/** "Upcoming / Past" switch. The choice lives in the URL (?view=past). Landmarks have their own page and nav tab. */
 export function FeedViewToggle({ view }: { view: FeedView }) {
   return (
     <nav aria-label="Choose what the feed shows" className="inline-flex w-full max-w-md rounded-2xl border border-line bg-surface p-1 shadow-sm sm:w-auto">
