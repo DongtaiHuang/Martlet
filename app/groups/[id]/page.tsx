@@ -10,6 +10,8 @@ import { MemberList } from "@/components/groups/MemberList";
 import { GROUP_ID_PATTERN } from "@/lib/group-validation";
 import { getGroup } from "@/lib/groups";
 import { listGroupMeetups } from "@/lib/meetups";
+import { getGroupChat } from "@/lib/group-chat";
+import { GroupChat } from "@/components/groups/GroupChat";
 import { MeetupCard } from "@/components/feed/MeetupCard";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { getDataMode } from "@/lib/supabase/env";
@@ -29,7 +31,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
   const { group, members, code } = page;
   const user = getDataMode() === "live" ? await getCurrentUser().catch(() => null) : null;
   const signedIn = Boolean(user);
-  const meetups = await listGroupMeetups(group.id);
+  const [meetups, chat] = await Promise.all([listGroupMeetups(group.id), group.myRole ? getGroupChat(group.id).catch(() => null) : null]);
   const { label, icon: Icon, color } = categories[group.category];
   const runs = group.myRole === "owner" || group.myRole === "admin";
   const card = "mt-5 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6";
@@ -64,6 +66,13 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
             ? <p className="text-sm text-ink-muted">{group.myRole ? "No meetups planned yet. Host the first one." : "No public meetups planned. Join the group to see members-only ones."}</p>
             : <ul className="grid gap-4">{meetups.map((m) => <li key={m.id}><MeetupCard meetup={m} viewerId={user?.id ?? null} /></li>)}</ul>}
         </section>
+
+        {chat && (
+          <section aria-labelledby="chat-heading" className={card}>
+            <h2 id="chat-heading" className="mb-3 text-lg font-bold">Chat</h2>
+            <GroupChat groupId={group.id} initial={chat} />
+          </section>
+        )}
 
         {group.myRole && code && (
           <section aria-labelledby="code-heading" className={card}>
