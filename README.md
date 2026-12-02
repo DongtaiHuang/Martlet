@@ -6,7 +6,7 @@
 
 **A student-built social hub for spontaneous meetups, campus discoveries, and everyday life at McGill.**
 
-[**🌐 Explore Martlet**](https://martlet-brown.vercel.app/) · [**🗺️ Explore the map**](https://martlet-brown.vercel.app/explore) · [**📖 Student guide**](https://martlet-brown.vercel.app/guide) · [**🐛 Report an issue**](https://github.com/DongtaiHuang/Martlet/issues)
+[**🌐 Explore Martlet**](https://martlet-brown.vercel.app/) · [**🗺️ Explore the map**](https://martlet-brown.vercel.app/explore) · [**📖 Campus guide**](https://martlet-brown.vercel.app/guide) · [**🐛 Report an issue**](https://github.com/DongtaiHuang/Martlet/issues)
 
 **Next.js 16** · **React 19** · **TypeScript** · **Supabase** · **Tailwind CSS 4** · **MapLibre** · **Vercel**
 
@@ -156,7 +156,7 @@ Ask yes/no questions about campus events ("Will Redpath stay open 24/7 during fi
 - **Campus weather:** current conditions, the next hours and five days for downtown campus, plus the forecast on each upcoming meetup with a tip when it matters ("Very cold: dress warm").
 - **Campus extras:** trending topics, a daily quote and joke, a searchable student guide, and links to McGill News.
 
-**Explore:** [Profile](https://martlet-brown.vercel.app/profile) · [Achievements](https://martlet-brown.vercel.app/achievements) · [Avatar](https://martlet-brown.vercel.app/avatar) · [Progress tree](https://martlet-brown.vercel.app/progress) · [Student guide](https://martlet-brown.vercel.app/guide) · [McGill News](https://martlet-brown.vercel.app/news)
+**Explore:** [Profile](https://martlet-brown.vercel.app/profile) · [Achievements](https://martlet-brown.vercel.app/achievements) · [Avatar](https://martlet-brown.vercel.app/avatar) · [Progress tree](https://martlet-brown.vercel.app/progress) · [Campus guide](https://martlet-brown.vercel.app/guide) · [McGill News](https://martlet-brown.vercel.app/news)
 
 ## Guest browsing vs. student accounts
 

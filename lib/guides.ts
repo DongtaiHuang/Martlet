@@ -1,4 +1,4 @@
-// Student guide (/guide): WikiHow-style how-tos and quick tips for McGill students.
+// Campus guide (/guide): WikiHow-style how-tos and quick tips for McGill students.
 // Keep steps general and link to the official McGill page for details that change (dates, fees,
 // office hours). Check links when editing; never invent specific deadlines or phone numbers.
 

@@ -8,6 +8,7 @@ import { FeedViewToggle, type FeedView } from "@/components/feed/FeedViewToggle"
 import { MeetupFeed } from "@/components/feed/MeetupFeed";
 import { HeroCarousel } from "@/components/feed/HeroCarousel";
 import { MarkVisited, VISITED_COOKIE } from "@/components/feed/MarkVisited";
+import { GettingStarted } from "@/components/feed/GettingStarted";
 import { TodayStrip } from "@/components/feed/TodayStrip";
 import { DailyCard } from "@/components/news/DailyCard";
 import { NewsPreview } from "@/components/news/NewsPreview";
@@ -164,6 +165,7 @@ export default async function MeetupsPage({
       <main className="mx-auto max-w-6xl px-4 pt-5 pb-12 sm:px-8 sm:pt-8">
         <MarkVisited />
         {showHero ? <HeroCarousel /> : <h1 className="sr-only">McGill Martlet</h1>}
+        <GettingStarted signedIn={Boolean(viewer)} />
         <Suspense fallback={null}><TodayStrip /></Suspense>
         <div className={`mt-6 gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_340px]`}>
           <section aria-labelledby="feed-heading">

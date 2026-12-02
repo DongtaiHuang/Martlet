@@ -26,7 +26,7 @@ const sections: { title: string; items: Item[] }[] = [
   { title: "Campus", items: [
     { href: "/places", label: "Places", icon: MapPinned, tone: "text-orange-700 dark:text-orange-300" },
     { href: "/news", label: "McGill News", icon: Newspaper, tone: "text-ink-muted" },
-    { href: "/guide", label: "Student guide", icon: BookOpen, tone: "text-ink-muted" },
+    { href: "/guide", label: "Campus guide", icon: BookOpen, tone: "text-ink-muted" },
   ] },
 ];
 const allItems = sections.flatMap((section) => section.items);
