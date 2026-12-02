@@ -74,6 +74,7 @@ In **SQL Editor**, paste and run each file once, in this order. It's filename or
 | 50 | `046_more_places.sql` | 10 more landmarks (Old Montréal, Place Jacques-Cartier, Bonsecours, City Hall, Place d'Armes, two cathedrals, Jacques Cartier Bridge, Farine Five Roses, St Patrick's) and 43 places (cafés, food, parks, museums, activities); added once, safe to re-run | After `042`. Safe to re-run |
 | 51 | `047_group_meetups.sql` | `meetups.group_id` and `visibility` (everyone or members); members-only meetups readable by the host and group members; pecks and flaps follow; guest view and new-meetup notices respect it (ADR 0064) | After `045` and `046`. Run before deploying the app with group meetups. Safe to re-run |
 | 52 | `048_group_chat.sql` | Group chat: `group_chat_messages` (in the Realtime publication), `group_chat_send`, `group_chat_recent`; `group_chat` reports, moderation and blocking by message (ADR 0066) | After `035` and `047`. Run before deploying the app with group chat. Safe to re-run |
+| 53 | `049_drift_replay.sql` | Drift race replays: `drift_room_players.path` and `get_drift_replay` (ADR 0067) | After `037`. Run before deploying the app with replays. Safe to re-run |
 
 **Production:** take a backup first, then have the database owner apply only the migrations that are missing. Check which ones are installed with the read-only queries in [DEPLOYMENT.md](DEPLOYMENT.md#supabase-readiness).
 
