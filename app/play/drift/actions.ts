@@ -2,9 +2,10 @@
 
 import { getDriftGhosts, getDriftLeaderboard, startDriftRun, submitDriftRun, submitDriftScore, type Leaderboard, type SubmitResult } from "@/lib/drift-scores";
 import type { Ghost } from "@/lib/drift-ghost";
+import type { Replay } from "@/lib/drift-replay";
 import { isTrackId } from "@/lib/drift-tracks";
 import {
-  createRaceRoom, finishRace, getRaceRoom, joinRaceRoom, leaveRaceRoom, RaceError, rematchRaceRoom, startRaceRoom,
+  createRaceRoom, finishRace, getRaceReplay, getRaceRoom, joinRaceRoom, leaveRaceRoom, RaceError, rematchRaceRoom, startRaceRoom,
   type RaceFinish, type RaceRoom,
 } from "@/lib/drift-race";
 
@@ -48,6 +49,17 @@ async function raceReply(work: () => Promise<RaceRoom | null>): Promise<RaceRepl
     if (error instanceof RaceError) return { room: null, error: error.message };
     console.error("Drift race failed", error);
     return { room: null, error: "Something went wrong. Try again." };
+  }
+}
+
+/** The finished race to watch back, for members of its room (ADR 0067). */
+export async function raceReplayAction(): Promise<{ replay: Replay | null; error?: string }> {
+  try {
+    return { replay: await getRaceReplay() };
+  } catch (error) {
+    if (error instanceof RaceError) return { replay: null, error: error.message };
+    console.error("Drift replay failed", error);
+    return { replay: null, error: "Couldn’t load the replay. Try again." };
   }
 }
 

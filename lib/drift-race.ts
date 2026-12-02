@@ -3,6 +3,7 @@
 import { getDataMode } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import type { TrackId } from "@/lib/drift-tracks";
+import { readReplay, type Replay } from "@/lib/drift-replay";
 
 export type RaceStatus = "lobby" | "countdown" | "racing" | "done";
 export type RacePlayer = { seat: number; name: string; me: boolean; host: boolean; score: number | null; finished: boolean };
@@ -49,6 +50,13 @@ export const rematchRaceRoom = (track: TrackId) => call("rematch_drift_room", { 
 export async function leaveRaceRoom(): Promise<void> {
   const { error } = await (await client()).rpc("leave_drift_room");
   if (error) raceError(error);
+}
+
+/** The finished race to watch back (ADR 0067); null until the race is over. */
+export async function getRaceReplay(): Promise<Replay | null> {
+  const { data, error } = await (await client()).rpc("get_drift_replay");
+  if (error) raceError(error);
+  return readReplay(data);
 }
 
 export async function finishRace(score: number, path: number[]): Promise<RaceFinish> {
