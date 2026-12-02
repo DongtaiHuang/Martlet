@@ -38,6 +38,7 @@ select public.join_group((select val from ctx where name = 'group')::uuid);
 do $$ begin
   if (select count(*) from public.meetups where title in ('Open to all', 'Members only')) <> 2 then raise exception 'Member misses a group meetup'; end if;
   insert into public.meetup_pecks (meetup_id, user_id) select id, auth.uid() from public.meetups where title = 'Members only';
+  insert into ctx select 'members-only', id::text from public.meetups where title = 'Members only';
 end $$;
 
 -- N is outside: sees the open one (and the invite-only group's everyone meetup), not the members-only one,
@@ -50,7 +51,7 @@ do $$ begin
   if (select count(*) from public.meetup_pecks where false) <> 0 then raise exception 'sanity'; end if;
   begin
     insert into public.meetup_pecks (meetup_id, user_id)
-    select id, auth.uid() from public.meetups where title = 'Members only';
+    values ((select val from ctx where name = 'members-only')::uuid, auth.uid());
     raise exception 'Peck on an invisible meetup accepted';
   exception when others then if sqlstate <> '42501' and sqlstate <> '23503' then raise; end if; end;
   begin
@@ -63,7 +64,6 @@ end $$;
 
 -- Guests see only the everyone meetups, and a group badge only for an open group.
 reset role;
-insert into ctx select 'members-only', id::text from public.meetups where title = 'Members only';
 set local role anon;
 do $$ begin
   if exists (select 1 from public.guest_meetups() j where j ->> 'title' = 'Members only') then raise exception 'Guest sees a members-only meetup'; end if;
