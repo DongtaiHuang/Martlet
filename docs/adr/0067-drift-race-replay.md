@@ -1,6 +1,6 @@
 # 0067. Martlet Drift race replays
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-01
 - **Builds on:** [0053](0053-drift-live-races.md) (live races), [0050](0050-drift-ghost-races.md) (paths and ghosts)
 
