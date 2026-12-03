@@ -17,10 +17,10 @@ export type NewsItem = {
 
 const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#039;": "'", "&#8217;": "’", "&#8216;": "‘", "&#8220;": "“", "&#8221;": "”", "&#8211;": "–", "&#8212;": "—", "&nbsp;": " ", "&#8230;": "…" };
 
+// One pass, so decoded output is never decoded again.
 function decode(text: string): string {
-  return text
-    .replace(/&#(\d+);/g, (m, n) => ENTITIES[m] ?? String.fromCodePoint(Number(n)))
-    .replace(/&[a-z]+;/gi, (m) => ENTITIES[m] ?? m);
+  return text.replace(/&(?:#(\d+)|[a-z]+);/gi, (m: string, n?: string) =>
+    ENTITIES[m] ?? (n && Number(n) <= 0x10ffff ? String.fromCodePoint(Number(n)) : m));
 }
 
 function cdata(text: string): string {
@@ -41,7 +41,7 @@ function safeUrl(value: string | null | undefined): string | null {
   if (!value) return null;
   try {
     const url = new URL(decode(value), SITE);
-    return url.protocol === "https:" && url.hostname.endsWith("mcgill.ca") ? url.toString() : null;
+    return url.protocol === "https:" && (url.hostname === "mcgill.ca" || url.hostname.endsWith(".mcgill.ca")) ? url.toString() : null;
   } catch {
     return null;
   }
