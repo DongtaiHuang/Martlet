@@ -13,7 +13,7 @@ const PAGE = 60;
 
 export class CreatorError extends Error {}
 
-export type CreatorWork = { id: string; title: string; caption: string; link: string | null; image_url: string | null };
+export type CreatorWork = { id: string; title: string; caption: string; link: string | null; image_url: string | null; is_cover?: boolean };
 export type Creator = {
   user_id: string; name: string; headline: string; bio: string; disciplines: Discipline[]; rates: string; links: string[];
   open_for_requests: boolean; status: "visible" | "hidden" | "removed"; updated_at: string;
@@ -29,7 +29,7 @@ export type CreatorRequest = {
 };
 
 const PROFILE_SELECT = "user_id, headline, bio, disciplines, rates, links, open_for_requests, status, updated_at, has_photo, owner:profiles!user_id(display_name)";
-const WORK_SELECT = "id, creator_id, title, caption, link, has_image, created_at";
+const WORK_SELECT = "id, creator_id, title, caption, link, has_image, is_cover, created_at";
 // creator_requests.creator_id points at creator_profiles, which a hidden profile would blank out,
 // so creators' names come from a second profiles lookup.
 const REQUEST_SELECT = "id, creator_id, client_id, discipline, budget_cents, needed_by, status, created_at, updated_at, client:profiles!client_id(display_name)";
@@ -37,7 +37,7 @@ const REQUEST_SELECT = "id, creator_id, client_id, discipline, budget_cents, nee
 type Named = { display_name: string } | { display_name: string }[] | null;
 type ProfileRow = Omit<Creator, "name" | "cover_url" | "works" | "is_mine" | "photo_url"> & { has_photo: boolean; owner: Named };
 const photoPath = (userId: string) => `${userId}/photo.jpg`;
-type WorkRow = { id: string; creator_id: string; title: string; caption: string; link: string | null; has_image: boolean; created_at: string };
+type WorkRow = { id: string; creator_id: string; title: string; caption: string; link: string | null; has_image: boolean; is_cover: boolean; created_at: string };
 type RequestRow = Omit<CreatorRequest, "creator_name" | "client_name" | "i_am_creator"> & { client: Named };
 
 const first = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? v[0] ?? null : v);
@@ -65,9 +65,9 @@ async function signed(s: Session, works: WorkRow[], profiles: { user_id: string;
 function toCreator(s: Session, row: ProfileRow, works: WorkRow[], urls: Map<string, string>): Creator {
   const { owner, has_photo: hasPhoto, ...rest } = row;
   const mine = works.filter((w) => w.creator_id === row.user_id);
-  const list = mine.map((w) => ({ id: w.id, title: w.title, caption: w.caption, link: w.link, image_url: w.has_image ? urls.get(filePath(w)) ?? null : null }));
+  const list = mine.map((w) => ({ id: w.id, title: w.title, caption: w.caption, link: w.link, is_cover: w.is_cover, image_url: w.has_image ? urls.get(filePath(w)) ?? null : null }));
   return {
-    ...rest, name: nameOf(owner), works: list, cover_url: list.find((w) => w.image_url)?.image_url ?? null, is_mine: row.user_id === s.userId,
+    ...rest, name: nameOf(owner), works: list, cover_url: (list.find((w) => w.is_cover && w.image_url) ?? list.find((w) => w.image_url))?.image_url ?? null, is_mine: row.user_id === s.userId,
     photo_url: hasPhoto ? urls.get(photoPath(row.user_id)) ?? null : null,
   };
 }
@@ -91,9 +91,9 @@ export async function listCreators(filter: CreatorFilter = {}): Promise<Creator[
   const { data, error } = await query.returns<ProfileRow[]>();
   if (error) throw new Error("Could not load creators", { cause: error });
   if (!data.length) return [];
-  // One cover image per creator: the oldest work that has an image.
+  // One cover image per creator: their chosen work (ADR 0069), else the oldest one with an image.
   const { data: works, error: workError } = await s.supabase.from("creator_works").select(WORK_SELECT)
-    .in("creator_id", data.map((c) => c.user_id)).eq("has_image", true).order("created_at").returns<WorkRow[]>();
+    .in("creator_id", data.map((c) => c.user_id)).eq("has_image", true).order("is_cover", { ascending: false }).order("created_at").returns<WorkRow[]>();
   if (workError) throw new Error("Could not load portfolios", { cause: workError });
   const covers = new Map<string, WorkRow>();
   for (const w of works) if (!covers.has(w.creator_id)) covers.set(w.creator_id, w);
@@ -220,6 +220,9 @@ export async function removeCreatorPhoto(): Promise<void> {
 }
 
 export const deleteCreatorWork = (id: string) => call("delete_creator_work", { p_work: id }).then(() => undefined);
+
+/** Chooses the work shown on the directory card; null goes back to the oldest image. */
+export const setCreatorCover = (workId: string | null) => call("set_creator_cover", { p_work: workId }).then(() => undefined);
 
 export type NewCreatorRequest = { creatorId: string; discipline: Discipline; budgetCents: number | null; neededBy: string | null; body: string };
 export const sendCreatorRequest = (r: NewCreatorRequest) =>
