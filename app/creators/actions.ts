@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { DISCIPLINES, MAX_DISCIPLINES, isCreatorLink, parseLinks, type Discipline } from "@/lib/creator-catalog";
 import {
   CreatorError, addCreatorWork, deleteCreatorWork, deleteMyCreatorProfile, purgeMyDeadCreatorWorkFiles, removeCreatorPhoto, saveCreatorProfile, setCreatorPhoto,
-  sendCreatorMessage, sendCreatorRequest, setCreatorRequestStatus,
+  sendCreatorMessage, sendCreatorRequest, setCreatorCover, setCreatorRequestStatus,
 } from "@/lib/creators";
 import { parsePrice } from "@/lib/marketplace-catalog";
 import { AuthRequiredError } from "@/lib/supabase/auth";
@@ -103,6 +103,13 @@ export async function removePhotoAction(): Promise<string | null> {
 export async function deleteWorkAction(id: string): Promise<string | null> {
   if (!UUID.test(id)) return "That work isn’t available.";
   try { await deleteCreatorWork(id); } catch (error) { return friendly(error); }
+  revalidatePath("/creators", "layout");
+  return null;
+}
+
+export async function setCoverAction(id: string | null): Promise<string | null> {
+  if (id !== null && !UUID.test(id)) return "That work isn’t available.";
+  try { await setCreatorCover(id); } catch (error) { return friendly(error); }
   revalidatePath("/creators", "layout");
   return null;
 }
