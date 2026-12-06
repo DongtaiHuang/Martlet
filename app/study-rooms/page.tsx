@@ -7,11 +7,11 @@ export const metadata: Metadata = { title: "Study rooms · McGill Martlet" };
 
 // Martlet only links to McGill's booking system; it never books, scrapes or sees a McGill sign-in
 // (ADR 0070). The rules below are copied from that site: re-check them when editing.
-const BOOKING = "https://libraryrooms.mcgill.ca/spaces?lid=1581&gid=";
+const SITE = "https://libraryrooms.mcgill.ca";
 const ROOMS = [
-  { gid: 2828, title: "Group study rooms", body: "For McGill students, faculty and staff. Filter by group size on the booking page." },
-  { gid: 7079, title: "Law group study rooms", body: "Large rooms for group work by Faculty of Law students." },
-  { gid: 0, title: "Everything bookable", body: "All library categories in one availability grid." },
+  { path: "/spaces?lid=1581&gid=2828", title: "Group study rooms", body: "For McGill students, faculty and staff. Filter by group size on the booking page." },
+  { path: "/spaces?lid=1581&gid=7079", title: "Law group study rooms", body: "Large rooms for group work by Faculty of Law students." },
+  { path: "/allspaces", title: "Everything bookable", body: "All library spaces on one page." },
 ];
 const RULES = ["Up to 2 hours at a time", "Up to 4 hours per week", "Up to 2 weeks in advance", "Only while the building is open"];
 
@@ -25,8 +25,8 @@ export default function StudyRoomsPage() {
 
         <ul className="mt-6 grid gap-3">
           {ROOMS.map((room) => (
-            <li key={room.gid}>
-              <a href={`${BOOKING}${room.gid}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus">
+            <li key={room.path}>
+              <a href={`${SITE}${room.path}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus">
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-lg font-semibold">{room.title}</span>
                   <span className="block text-sm text-ink-muted">{room.body}</span>
