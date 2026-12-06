@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId } from "react";
-import { BookOpen, CarFront, ChevronDown, Club, Coins, Ellipsis, Gamepad2, LifeBuoy, Map, MapPinned, MessagesSquare, Newspaper, Palette, Store, TrendingUp, UsersRound, type LucideIcon } from "lucide-react";
+import { BookOpen, CalendarClock, CarFront, ChevronDown, Club, Coins, Ellipsis, Gamepad2, LifeBuoy, Map, MapPinned, MessagesSquare, Newspaper, Palette, Store, TrendingUp, UsersRound, type LucideIcon } from "lucide-react";
 import { useMenu } from "./useMenu";
 import { MARTY_TOUR_EVENT } from "@/components/martlet/MartyTour";
 
@@ -25,13 +25,14 @@ const sections: { title: string; items: Item[] }[] = [
   ] },
   { title: "Campus", items: [
     { href: "/places", label: "Places", icon: MapPinned, tone: "text-orange-700 dark:text-orange-300" },
+    { href: "/study-rooms", label: "Study rooms", icon: CalendarClock, tone: "text-indigo-700 dark:text-indigo-300" },
     { href: "/news", label: "McGill News", icon: Newspaper, tone: "text-ink-muted" },
     { href: "/guide", label: "Campus guide", icon: BookOpen, tone: "text-ink-muted" },
   ] },
 ];
 const allItems = sections.flatMap((section) => section.items);
 
-export const MORE_PATHS = ["/groups", "/board", "/marketplace", "/creators", "/markets", "/coin", "/play", "/places", "/news", "/guide"];
+export const MORE_PATHS = ["/groups", "/board", "/marketplace", "/creators", "/markets", "/coin", "/play", "/places", "/study-rooms", "/news", "/guide"];
 
 /**
  * "More" in the nav: a button that opens a short menu of the remaining pages.
