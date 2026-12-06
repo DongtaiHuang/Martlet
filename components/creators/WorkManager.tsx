@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { ImagePlus, Link2, Trash2 } from "lucide-react";
-import { addWorkAction, deleteWorkAction, type FormState } from "@/app/creators/actions";
+import { ImagePlus, Link2, Star, Trash2 } from "lucide-react";
+import { addWorkAction, deleteWorkAction, setCoverAction, type FormState } from "@/app/creators/actions";
 import { FilePreview } from "@/components/forms/FilePreview";
 import { MAX_WORKS, linkLabel } from "@/lib/creator-catalog";
 import type { CreatorWork } from "@/lib/creators";
@@ -25,6 +25,15 @@ function WorkRow({ work }: { work: CreatorWork }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-bold">{work.title}</p>
         {work.link && <p className="truncate text-xs text-ink-muted">{linkLabel(work.link)}</p>}
+        {work.image_url && (
+          <button type="button" disabled={pending} aria-pressed={work.is_cover === true}
+            aria-label={`Use “${work.title}” as your cover`}
+            onClick={() => start(async () => setError(await setCoverAction(work.is_cover ? null : work.id)))}
+            className={`mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-lg text-xs font-semibold disabled:opacity-60 ${work.is_cover ? "text-brand-ink" : "text-ink-muted hover:text-brand-ink"} ${focus}`}>
+            <Star aria-hidden="true" size={14} className={work.is_cover ? "fill-current" : undefined} />
+            {work.is_cover ? "Cover" : "Set as cover"}
+          </button>
+        )}
         {error && <p role="alert" className="text-xs font-semibold text-brand-ink">{error}</p>}
       </div>
       <button type="button" disabled={pending} aria-label={`Remove “${work.title}”`}

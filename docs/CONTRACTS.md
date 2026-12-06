@@ -131,6 +131,7 @@ addCreatorWork(input: { title; caption; link; image }): Promise<string>         
 deleteCreatorWork(id: string): Promise<void>
 setCreatorPhoto(image: Uint8Array): Promise<void>                                    // square JPEG cropped in the browser (ADR 0045)
 removeCreatorPhoto(): Promise<void>
+setCreatorCover(workId: string | null): Promise<void>                               // directory card image; null: oldest (ADR 0069)
 sendCreatorRequest(input: NewCreatorRequest): Promise<string>                          // opens a private thread
 listMyRequests(): Promise<{ received: CreatorRequest[]; sent: CreatorRequest[] } | null>
 getCreatorRequest(id: string): Promise<{ request; messages } | null>
