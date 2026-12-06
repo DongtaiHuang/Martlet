@@ -63,7 +63,7 @@ export const GUIDES: Guide[] = [
     tags: ["library", "study", "campus"],
     steps: [
       { title: "Pick the noise level first", body: "Libraries have silent floors and group areas. Decide which you need before you walk over." },
-      { title: "Book a group room", body: "Group study rooms are booked online through the Library; Study rooms in the More menu has the links and limits. Book a few days ahead during midterms and finals." },
+      { title: "Book a group room", body: "Group study rooms are booked online through the Library; See Study rooms under More for links and limits. Book a few days ahead during midterms and finals." },
       { title: "Try a branch library", body: "Smaller branch libraries are often calmer than the big ones. Explore a few early in the term." },
       { title: "Make it social", body: "Post a Study meetup on Martlet with your course code so classmates can join you." },
     ],
