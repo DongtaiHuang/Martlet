@@ -155,6 +155,7 @@ Ask yes/no questions about campus events ("Will Redpath stay open 24/7 during fi
 - **Your colours:** choose a preset theme, or build your own from three colours (primary, secondary, tertiary). Martlet adjusts shades where needed so text stays readable in light and dark mode.
 - **Campus weather:** current conditions, the next hours and five days for downtown campus, plus the forecast on each upcoming meetup with a tip when it matters ("Very cold: dress warm").
 - **Campus extras:** trending topics, a daily quote and joke, a searchable student guide, and links to McGill News.
+- **Study rooms:** links to McGill Library group-room booking, its limits, and a study meetup afterwards.
 
 **Explore:** [Profile](https://martlet-brown.vercel.app/profile) · [Achievements](https://martlet-brown.vercel.app/achievements) · [Avatar](https://martlet-brown.vercel.app/avatar) · [Progress tree](https://martlet-brown.vercel.app/progress) · [Campus guide](https://martlet-brown.vercel.app/guide) · [McGill News](https://martlet-brown.vercel.app/news)
 
