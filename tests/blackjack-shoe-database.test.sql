@@ -25,6 +25,7 @@ $$;
 create function pg_temp.table_shoe() returns integer language sql security definer as $$
   select cardinality(deck) from public.bj_table_secrets where table_id = 'leacock';
 $$;
+create function pg_temp.hilo(c smallint[]) returns integer language sql security definer as $$ select public.blackjack_hilo(c) $$;
 create temp table seen (cards smallint[]) on commit drop;
 grant all on seen to authenticated;
 
@@ -63,7 +64,7 @@ do $$
 declare c jsonb := public.blackjack_current()->'shoe'; s jsonb;
 begin
   perform pg_temp.assert((c->>'shoe_cards')::int = 312 - (select cardinality(cards) from seen), 'current shows the shoe: ' || c::text);
-  perform pg_temp.assert((c->>'shoe_count')::int = public.blackjack_hilo((select cards from seen)), 'count of the cards shown');
+  perform pg_temp.assert((c->>'shoe_count')::int = pg_temp.hilo((select cards from seen)), 'count of the cards shown');
   s := public.blackjack_deal(10);
   perform pg_temp.assert((s->>'shoe_cards')::int = (c->>'shoe_cards')::int and (s->>'shoe_count')::int = (c->>'shoe_count')::int, 'same shoe: ' || s::text);
   if s->>'status' = 'playing' then perform public.blackjack_action((s->>'id')::uuid, 'stand'); end if;
