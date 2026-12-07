@@ -13,6 +13,8 @@ export interface TableState {
   dealer: number[]; dealer_value: number; dealer_hidden: boolean;
   turn_seat: number | null; deadline: string | null; now: string;
   seats: TableSeat[]; my_seat: number | null; balance: number | null;
+  /** Hi-Lo count and cards left in the shoe at the start of the round (ADR 0071). */
+  shoe_count: number; shoe_cards: number;
 }
 export interface TableSummary { id: string; name: string; phase: TableState["phase"]; players: number; mine: boolean }
 

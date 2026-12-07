@@ -3,10 +3,10 @@
 import { requireUser } from "@/lib/supabase/auth";
 import { getDataMode } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
-import type { Action, HandState } from "@/lib/blackjack-engine";
+import type { Action, HandState, ShoeMark } from "@/lib/blackjack-engine";
 
 export class BlackjackError extends Error {}
-export interface BlackjackTable { hand: HandState | null; today: { hands: number; net: number }; balance: number }
+export interface BlackjackTable { hand: HandState | null; today: { hands: number; net: number }; balance: number; shoe: ShoeMark | null }
 
 export const isBlackjackPreview = () => getDataMode() === "mock";
 
@@ -18,8 +18,8 @@ export async function getBlackjackTable(): Promise<BlackjackTable | null> {
   if (!claims?.claims?.sub) return null;
   const [current, wallet] = await Promise.all([supabase.rpc("blackjack_current"), supabase.rpc("market_wallet")]);
   if (current.error || wallet.error) { console.warn("blackjack unavailable", current.error?.message ?? wallet.error?.message); return null; }
-  const data = current.data as { hand: HandState | null; today: { hands: number; net: number } };
-  return { hand: data.hand, today: data.today, balance: wallet.data as number };
+  const data = current.data as { hand: HandState | null; today: { hands: number; net: number }; shoe?: ShoeMark | null };
+  return { hand: data.hand, today: data.today, balance: wallet.data as number, shoe: data.shoe ?? null };
 }
 
 function rpcError(error: { message: string; hint?: string; code?: string }): never {

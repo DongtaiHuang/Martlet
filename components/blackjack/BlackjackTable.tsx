@@ -6,9 +6,10 @@ import { earn } from "@/components/achievements/earn";
 import { Split } from "lucide-react";
 import { dealAction, handAction, type BlackjackResponse } from "@/app/play/blackjack/actions";
 import { PlayingCard } from "./PlayingCard";
+import { CardCount } from "./CardCount";
 import {
-  cardInfo, HAND_RESULT, handValue, MAX_BET, MIN_BET, practiceAction, practiceDeal, practiceView, RESULT_TEXT, shuffledDeck,
-  type Action, type HandState, type PracticeHand, type Result,
+  cardInfo, HAND_RESULT, handValue, MAX_BET, MIN_BET, nextShoe, practiceAction, practiceDeal, practiceView, RESULT_TEXT,
+  type Action, type HandState, type PracticeHand, type Result, type ShoeMark,
 } from "@/lib/blackjack-engine";
 
 const CHIPS = [5, 10, 25, 50, 100];
@@ -77,7 +78,7 @@ function describe(prev: HandState | null, next: HandState): string {
  * The blackjack table (ADR 0034). With an account, the server deals and pays real Martlet points.
  * Without one (signed out or preview mode), it's a practice table with chips that aren't saved.
  */
-export function BlackjackTable({ initial, balance: initialBalance, practice }: { initial: HandState | null; balance: number; practice: boolean }) {
+export function BlackjackTable({ initial, balance: initialBalance, practice, shoe }: { initial: HandState | null; balance: number; practice: boolean; shoe: ShoeMark | null }) {
   const [hand, setHand] = useState<HandState | null>(initial);
   const [shown, setShownState] = useState<Shown>(() => fullyShown(initial));
   const shownRef = useRef(shown);
@@ -158,7 +159,7 @@ export function BlackjackTable({ initial, balance: initialBalance, practice }: {
   // Practice mode: same rules, local chips.
   const practiceDealHand = () => {
     if (bet > balance) { setError("Not enough practice chips."); return; }
-    const h = practiceDeal(bet, shuffledDeck());
+    const h = practiceDeal(bet, nextShoe(local?.deck ?? null));
     const view = practiceView(h, crypto.randomUUID(), 0);
     setLocal(h);
     void animate(hand, { ...view, balance: balance - bet + view.payout });
@@ -205,7 +206,7 @@ export function BlackjackTable({ initial, balance: initialBalance, practice }: {
           <PixelCoin />
           <AnimatedNumber value={balance} /> {practice ? "practice chips" : "points"}
         </p>
-        <p className="text-white/80">Dealer stands on 17 · Blackjack pays 3:2</p>
+        <p className="text-white/80">6 decks · Dealer stands on 17 · Blackjack pays 3:2</p>
       </div>
 
       <div className="mt-5 space-y-6">
@@ -300,6 +301,8 @@ export function BlackjackTable({ initial, balance: initialBalance, practice }: {
           </div>
         )}
       </div>
+
+      <CardCount mark={hand ?? shoe} shown={[...playerCards, ...splitCards, ...dealerUp]} />
 
       {error && <p role="alert" className="mt-3 rounded-lg bg-black/30 px-3 py-2 text-sm font-semibold">{error}</p>}
       <p role="status" className="sr-only">{announce}</p>

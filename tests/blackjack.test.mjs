@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cardInfo, handValue, isBlackjack, isSoft, payoutFor, practiceAction, practiceDeal, practiceView, shuffledDeck } from "../lib/blackjack-engine.ts";
+import {
+  CUT_CARDS, cardInfo, handValue, hiLo, isBlackjack, isSoft, liveCount, markShoe, nextShoe, payoutFor, practiceAction, practiceDeal,
+  practiceView, SHOE_CARDS, shuffledDeck, shuffledShoe,
+} from "../lib/blackjack-engine.ts";
 
 // A deck that starts with the given cards; the rest follow in order. Same helper as the SQL test.
 const deck = (...first) => [...first, ...Array.from({ length: 52 }, (_, i) => i).filter((c) => !first.includes(c))];
@@ -79,4 +82,48 @@ test("splitting pairs follows the same rules as the SQL split test", () => {
   h = practiceDeal(10, deck(12, 9, 11, 6));
   assert.equal(practiceView(h, "x", 0).can_split, false);
   assert.equal(practiceAction(h, "split"), h);
+});
+
+test("a shoe holds six of each card", () => {
+  const shoe = shuffledShoe();
+  assert.equal(shoe.length, SHOE_CARDS);
+  assert.equal(SHOE_CARDS, 312);
+  const counts = new Map();
+  for (const c of shoe) counts.set(c, (counts.get(c) ?? 0) + 1);
+  assert.equal(counts.size, 52);
+  assert.ok([...counts.values()].every((n) => n === 6));
+});
+
+test("Hi-Lo values match the SQL function", () => {
+  // A 2 3 4 5 6 7 8 9 10 J Q K
+  assert.deepEqual(Array.from({ length: 13 }, (_, r) => hiLo(r)), [-1, 1, 1, 1, 1, 1, 0, 0, 0, -1, -1, -1, -1]);
+  assert.equal(hiLo(13 + 4), 1); // six of hearts
+  assert.equal(shuffledShoe().reduce((t, c) => t + hiLo(c), 0), 0); // a full shoe counts 0
+});
+
+test("practice hands carry the shoe over and reshuffle at the cut card", () => {
+  const shoe = shuffledShoe();
+  const first = practiceAction(practiceDeal(10, shoe), "stand");
+  assert.deepEqual(markShoe(shoe), { shoe_count: 0, shoe_cards: 312 });
+  const rest = nextShoe(first.deck);
+  assert.equal(rest, first.deck); // same shoe, not a new one
+  const second = practiceDeal(10, rest);
+  // The second hand starts from the count of every card the first one showed.
+  const seen = [...first.player, ...first.dealer];
+  assert.deepEqual(second.mark, { shoe_count: seen.reduce((t, c) => t + hiLo(c), 0), shoe_cards: 312 - seen.length });
+  assert.equal(nextShoe(shoe.slice(0, CUT_CARDS - 1)).length, 312);
+  assert.equal(nextShoe(shoe.slice(0, CUT_CARDS)).length, CUT_CARDS);
+  assert.equal(nextShoe(null).length, 312);
+});
+
+test("the live count leaves out cards not yet shown", () => {
+  // 10 6 to the player, dealer 5 up and K in the hole: the count shows +1, not 0.
+  const h = practiceDeal(10, deck(9, 4, 18, 12));
+  const view = practiceView(h, "x", 0);
+  const c = liveCount(view, [...view.player, ...view.dealer]);
+  assert.equal(c.running, 1);
+  assert.equal(c.cardsLeft, 52 - 3);
+  assert.equal(liveCount(null, []).cardsLeft, 312);
+  assert.equal(liveCount({ shoe_count: 6, shoe_cards: 156 }, []).trueCount, 2);
+  assert.equal(liveCount({ shoe_count: 3, shoe_cards: 10 }, []).trueCount, 6); // floor of half a deck
 });
