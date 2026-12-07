@@ -73,6 +73,7 @@ Short records of the significant decisions behind Martlet. Each ADR captures the
 | 0067 | [Drift race replays](0067-drift-race-replay.md) | Accepted |
 | 0068 | [Getting-started checklist](0068-getting-started-checklist.md) | Proposed |
 | 0069 | [Creator cover choice](0069-creator-cover-choice.md) | Proposed |
+| 0071 | [Blackjack six-deck shoe and count](0071-blackjack-shoe-and-count.md) | Proposed |
 
 ## Adding a new ADR
 

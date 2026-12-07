@@ -34,7 +34,7 @@ export default async function BlackjackPage() {
           </p>
         )}
 
-        <BlackjackTable initial={table?.hand ?? null} balance={table?.balance ?? 1000} practice={practice} />
+        <BlackjackTable initial={table?.hand ?? null} balance={table?.balance ?? 1000} practice={practice} shoe={table?.shoe ?? null} />
         <Link href="/play/blackjack/tables" className="mt-4 flex min-h-11 items-center gap-2 rounded-2xl border border-line bg-surface p-4 font-semibold text-ink shadow-sm hover:border-brand focus-visible:outline-2 focus-visible:outline-focus">
           <Users aria-hidden="true" size={18} className="text-emerald-700 dark:text-emerald-300" /> Play with others at a live table <span className="ml-auto text-sm text-ink-muted">Up to 5 players</span>
         </Link>
@@ -52,7 +52,8 @@ export default async function BlackjackPage() {
             <li><strong>Hit</strong> takes a card, <strong>Stand</strong> ends your turn, <strong>Double</strong> doubles your bet for exactly one more card.</li>
             <li><strong>Split</strong> a pair of the same rank (two 8s, two kings) into two hands for a second bet, once per hand. You play them one after the other and can double after splitting. Split aces get one card each, and 21 after a split pays 1:1.</li>
             <li>The dealer draws to 17 and stands on every 17. A win pays 1:1, blackjack (an ace and a 10-card) pays 3:2.</li>
-            <li>One fresh deck per hand, shuffled on the server. Bets are 1–100 points.</li>
+            <li>Cards come from a 6-deck shoe, shuffled on the server and reshuffled when 1.5 decks are left. Bets are 1–100 points.</li>
+            <li><strong>Show card count</strong> turns on a Hi-Lo counting aid: 2–6 count +1, 7–9 count 0, 10s and aces count −1.</li>
           </ul>
           <p className="mt-3 text-xs text-ink-muted">
             The house has a small edge, so over time you’ll lose points. Blackjack doesn’t affect the forecasters leaderboard on <Link href="/markets" className="underline">Predictions</Link>.

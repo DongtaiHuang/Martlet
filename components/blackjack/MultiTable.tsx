@@ -10,6 +10,7 @@ import { HAND_RESULT, handValue, isPair, RESULT_TEXT, type Action } from "@/lib/
 import { SEATS, type TableSeat, type TableState } from "@/lib/blackjack-tables-types";
 import { actTableAction, betTableAction, joinTableAction, leaveTableAction, syncTableAction, type TableResponse } from "@/app/play/blackjack/tables/actions";
 import { PlayingCard } from "./PlayingCard";
+import { CardCount } from "./CardCount";
 import { AnimatedNumber } from "./BlackjackTable";
 import { announceSeatChange, ChatToggle } from "./TableChat";
 
@@ -229,6 +230,11 @@ export function MultiTable({ initial }: { initial: TableState }) {
   const dealerCards: (number | null)[] = table.dealer_hidden
     ? [table.dealer[0] ?? null, null]
     : table.dealer.slice(0, reveal.dealer);
+  // Every card face up on the table, for the count (the hole card only once it's flipped).
+  const faceUp = [
+    ...dealerCards.filter((c, i): c is number => c !== null && !(i === 1 && reveal.holeDown)),
+    ...table.seats.flatMap((s) => [...s.cards, ...(s.split_cards ?? [])]),
+  ];
   const dealerTotal = table.dealer_hidden ? `${table.dealer_value} showing`
     : reveal.holeDown ? "…"
     : String(handValue(table.dealer.slice(0, reveal.dealer)));
@@ -308,6 +314,7 @@ export function MultiTable({ initial }: { initial: TableState }) {
         )}
       </div>
 
+      <CardCount mark={table} shown={faceUp} />
       {mySeat && <ChatToggle />}
       {mySeat && (
         <button
