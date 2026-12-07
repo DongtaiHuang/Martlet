@@ -52,7 +52,7 @@ begin
   perform pg_temp.assert((s->>'shoe_count')::int = 0 and (s->>'shoe_cards')::int = 312, 'fresh shoe: ' || s::text);
   perform pg_temp.assert(s::text not like '%deck%', 'deck not exposed');
   if s->>'status' = 'playing' then s := public.blackjack_action((s->>'id')::uuid, 'stand'); end if;
-  insert into seen values ((select array_agg(c::smallint) from jsonb_array_elements_text(s->'player' || s->'dealer') as c));
+  insert into seen values ((select array_agg(c::smallint) from jsonb_array_elements_text((s->'player') || (s->'dealer')) as c));
 end $$;
 
 -- 2. Cards left go back into the shoe, and the next hand counts what the first one showed.
