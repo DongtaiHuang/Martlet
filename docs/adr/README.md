@@ -74,6 +74,7 @@ Short records of the significant decisions behind Martlet. Each ADR captures the
 | 0068 | [Getting-started checklist](0068-getting-started-checklist.md) | Proposed |
 | 0069 | [Creator cover choice](0069-creator-cover-choice.md) | Proposed |
 | 0071 | [Blackjack six-deck shoe and count](0071-blackjack-shoe-and-count.md) | Proposed |
+| 0072 | [RÉSO map from a static OpenStreetMap snapshot](0072-reso-map-static-snapshot.md) | Accepted |
 
 ## Adding a new ADR
 
