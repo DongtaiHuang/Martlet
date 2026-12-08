@@ -12,7 +12,7 @@ The RÉSO map (#217) shows what's connected; this game gives people a reason to 
 - A card on `/play` next to Skies, Drift and Blackjack.
 
 ## Non-goals (v1)
-- User-submitted photos (later; needs uploads, moderation, face blurring).
+- User-submitted photos (later; needs uploads, moderation, face blurring). Team photos can be added any time with the import script.
 - Martlet Coin rewards, streaks, achievements.
 - Guest play: the database does the scoring, so signing in is required. Guests see the rules and a sign-in button.
 - Time limits, hints, multiple tries per round.
@@ -30,17 +30,19 @@ The RÉSO map (#217) shows what's connected; this game gives people a reason to 
 ## Design
 
 ### Photos
-- Taken by the team (v1). Pool target **30**; the game needs at least 5. With 30 photos and 5 a day, a photo repeats after about 6 days; that's fine.
-- Dev-only `scripts/import-reso-photos.mjs` (uses `sharp`, added as a devDependency): reads a folder of photos plus a CSV (`file,lng,lat,title,building_id,note`), resizes each to max 1280 px WebP, strips all metadata, writes `public/images/reso/<random>.webp`, and prints the SQL `insert` rows for the migration. The CSV and originals are never committed.
+- **v1 pool: 13 freely licensed Wikimedia Commons photos** (the team has none yet), vetted by hand: indoors or underground, no recognisable faces, no people sleeping or in distress, no sign that names the place. Pool covers Gare Centrale (2), Centre Eaton, Promenades Cathédrale, Place Montréal Trust, Complexe Desjardins, and McGill-REM, Peel, Place-des-Arts, Bonaventure (2) and Square-Victoria (2) stations. At 5 a day a photo repeats about every 2–3 days; team photos are added later the same way.
+- Positions are set by hand to the OSM point of the station or building (Commons geotags were up to 130 m off); `building_id` set where the spot is inside a `lib/reso-data.ts` building.
+- Licences are CC0, CC BY or CC BY-SA. Each row stores `author`, `licence`, `source_url`. **Credit:** "Photo: <author> · <licence>" shows under the photo during the round; the Commons source link (its file name often names the place) shows with the reveal and on the end screen. ADR 0073 records this.
+- Dev-only `scripts/import-reso-photos.mjs` (uses `sharp`, added as a devDependency): reads `scripts/reso-photos.json` (Commons file title, lng, lat, title, building_id, note), downloads each at 1280 px through the Commons API, strips all metadata, writes `public/images/reso/<random>.webp`, fills author/licence/source from the Commons metadata, and prints the SQL `insert` rows for the migration. Later team photos use the same script with a local file in place of a Commons title.
 - Photo positions must lie inside `CORE_BBOX`; `building_id` must be an id in `lib/reso-data.ts` (or empty).
 
 ### Database (migration 052)
-- `reso_photos(id uuid pk, image text, lng double, lat double, title text, building_id text null, note text null, active bool default true)`. RLS on; **no** select grant to `anon`/`authenticated`.
+- `reso_photos(id uuid pk, image text, lng double, lat double, title text, building_id text null, note text null, author text, licence text, source_url text null, active bool default true)`. RLS on; **no** select grant to `anon`/`authenticated`.
 - `reso_plays(user_id, day date, started_at, total int default 0, done_rounds int default 0, pk (user_id, day))`.
 - `reso_guesses(user_id, day, round smallint 1..5, photo_id, guess_lng, guess_lat, distance_m int, points int, pk (user_id, day, round))`.
 - Daily set: `reso_daily_photos(day)` = active photos ordered by `md5(day::text || id::text)`, limit 5; internal (not granted).
-- `start_reso_play() returns jsonb`: requires sign-in; day = `(now() at time zone 'America/Montreal')::date`; inserts the play if missing; returns `{ day, rounds: [{ round, image }], guesses: [...already made, with reveals] }` so a reload resumes. No positions for unguessed rounds.
-- `submit_reso_guess(p_round int, p_lng double, p_lat double) returns jsonb`: requires a play for today, round 1–5 not yet guessed, guess inside a sane box around the core (else reject). Computes distance (equirectangular metres, as in the import script), points = `round(1000 * exp(-distance / 150))` (1000 for a perfect guess, about 510 at 100 m, about 50 at 450 m), stores the guess, updates the play total, returns `{ distance_m, points, total, answer: { lng, lat, title, building_id, note } }`.
+- `start_reso_play() returns jsonb`: requires sign-in; day = `(now() at time zone 'America/Montreal')::date`; inserts the play if missing; returns `{ day, rounds: [{ round, image, author, licence }], guesses: [...already made, with reveals] }` so a reload resumes. No positions for unguessed rounds.
+- `submit_reso_guess(p_round int, p_lng double, p_lat double) returns jsonb`: requires a play for today, round 1–5 not yet guessed, guess inside a sane box around the core (else reject). Computes distance (equirectangular metres, as in the import script), points = `round(1000 * exp(-distance / 150))` (1000 for a perfect guess, about 510 at 100 m, about 50 at 450 m), stores the guess, updates the play total, returns `{ distance_m, points, total, answer: { lng, lat, title, building_id, note, source_url } }`.
 - `get_reso_leaderboard(p_limit int default 10) returns jsonb`: today's finished plays (5 rounds), top N by total then earliest finish, names as `get_flight_leaderboard` does, plus the caller's own rank.
 - SQL test `tests/reso-guess-database.test.sql`: no direct read of `reso_photos`; can't guess before starting; can't guess a round twice; second start the same day returns the same play; points formula; leaderboard only counts finished plays.
 
@@ -59,4 +61,5 @@ The RÉSO map (#217) shows what's connected; this game gives people a reason to 
 - The CSV column order and the script's error messages.
 
 ## Open before shipping (user)
-- Take and send at least 5 photos (target 30) with positions; the migration's photo rows can only be filled in from those.
+- Glance at the 13 chosen photos (contact sheet) and veto any.
+- Run migration 052 on Supabase before merging (it seeds the photos).
