@@ -10,6 +10,7 @@ import { useMapColorMode } from "./map-mode";
 import { POPUP_MAX_WIDTH } from "./popup-content";
 
 const TUNNEL = "#c026d3";
+const LABEL_FONT = "Noto Sans Regular"; // the font both OpenFreeMap styles serve; MapLibre's default 404s
 const CREDIT = "RÉSO and metro data © OpenStreetMap contributors (ODbL)";
 const LINES = Object.keys(LINE_COLOURS) as MetroLine[];
 
@@ -69,7 +70,7 @@ function addResoLayers(map: MapLibre) {
     "circle-stroke-width": 2,
   } });
   map.addLayer({ id: "reso-labels", type: "symbol", source: "reso-places", minzoom: 15, layout: {
-    "text-field": ["get", "name"], "text-size": 12, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true,
+    "text-field": ["get", "name"], "text-font": [LABEL_FONT], "text-size": 12, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true,
   }, paint: { "text-color": dark ? "#f5f5f4" : "#1c1917", "text-halo-color": dark ? "#1c1917" : "#ffffff", "text-halo-width": 1.5 } });
 }
 
