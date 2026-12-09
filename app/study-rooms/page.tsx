@@ -2,19 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { MartletNav } from "@/components/layout/MartletNav";
+import { STUDY_ROOM_RULES, STUDY_ROOM_SITE, STUDY_ROOMS } from "@/lib/study-rooms";
 
 export const metadata: Metadata = { title: "Study rooms · McGill Martlet" };
 
-// Martlet only links to McGill's booking system; it never books, scrapes or sees a McGill sign-in
-// (ADR 0070). The rules below are copied from that site: re-check them when editing.
-const SITE = "https://libraryrooms.mcgill.ca";
-const ROOMS = [
-  { path: "/spaces?lid=1581&gid=2828", title: "Group study rooms", body: "For McGill students, faculty and staff. Filter by group size on the booking page." },
-  { path: "/spaces?lid=1581&gid=7079", title: "Law group study rooms", body: "Large rooms for group work by Faculty of Law students." },
-  { path: "/allspaces", title: "Everything bookable", body: "All library spaces on one page." },
-];
-const RULES = ["Up to 2 hours at a time", "Up to 4 hours per week", "Up to 2 weeks in advance", "Only while the building is open"];
-
+// Booking stays on McGill's site (ADR 0070); links and rules live in lib/study-rooms.ts.
 export default function StudyRoomsPage() {
   return (
     <div className="min-h-screen bg-canvas text-ink">
@@ -24,9 +16,9 @@ export default function StudyRoomsPage() {
         <p className="mt-2 text-ink-muted">Pick a type of room, then book it on the McGill Library site. Martlet doesn&apos;t make or hold bookings.</p>
 
         <ul className="mt-6 grid gap-3">
-          {ROOMS.map((room) => (
+          {STUDY_ROOMS.map((room) => (
             <li key={room.path}>
-              <a href={`${SITE}${room.path}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus">
+              <a href={`${STUDY_ROOM_SITE}${room.path}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus">
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-lg font-semibold">{room.title}</span>
                   <span className="block text-sm text-ink-muted">{room.body}</span>
@@ -41,7 +33,7 @@ export default function StudyRoomsPage() {
         <section aria-labelledby="rules-heading" className="mt-8">
           <h2 id="rules-heading" className="text-2xl font-bold">Before you book</h2>
           <ul className="mt-3 list-disc pl-5 text-ink-2">
-            {RULES.map((rule) => <li key={rule}>{rule}</li>)}
+            {STUDY_ROOM_RULES.map((rule) => <li key={rule}>{rule}</li>)}
           </ul>
           <p className="mt-2 text-sm text-ink-muted">Group study room limits as listed in December 2026. The booking site always wins.</p>
         </section>

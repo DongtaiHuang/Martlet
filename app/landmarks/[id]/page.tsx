@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Camera, LockKeyhole, LogIn, Star, UsersRound } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Camera, LockKeyhole, LogIn, Star, UsersRound } from "lucide-react";
 import { MartletNav } from "@/components/layout/MartletNav";
 import { LandmarkGallery } from "@/components/landmarks/LandmarkGallery";
 import { UnlockForm } from "@/components/landmarks/UnlockForm";
@@ -11,6 +11,7 @@ import { LocationEditor } from "@/components/moderation/LocationEditor";
 import { isModerator } from "@/lib/board";
 import { getLandmark, listLandmarkPhotos } from "@/lib/landmarks";
 import { getDataMode } from "@/lib/supabase/env";
+import { studyRoomBookingFor } from "@/lib/study-rooms";
 import { getMeetupViewer } from "@/components/forms/meetup-viewer";
 import { saveUnlockAction } from "./actions";
 
@@ -28,6 +29,7 @@ export default async function LandmarkPage({ params }: { params: Promise<{ id: s
   const guest = getDataMode() === "live" && !viewer;
   const photos = landmark.unlocked ? await listLandmarkPhotos(landmark.id) : [];
   const others = landmark.unlock_count - (landmark.unlocked ? 1 : 0);
+  const booking = studyRoomBookingFor(landmark.id);
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
@@ -81,6 +83,19 @@ export default async function LandmarkPage({ params }: { params: Promise<{ id: s
             </h2>
             <p className="mt-1 text-ink-soft">{landmark.challenge_prompt}</p>
           </section>
+
+          {booking && (
+            <section aria-labelledby="book-heading" className="mt-5 rounded-xl border border-line bg-surface-muted p-4">
+              <h2 id="book-heading" className="text-sm font-bold text-ink">Need a study room here?</h2>
+              <p className="mt-1 text-sm text-ink-2">McLennan and Redpath share group study rooms. Booking is on the McGill Library site: up to 2 hours at a time.</p>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <a href={booking} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-bold text-on-brand hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                  Book a room <ArrowUpRight aria-hidden="true" size={16} /><span className="sr-only"> (opens the McGill Library booking site in a new tab)</span>
+                </a>
+                <Link href="/study-rooms" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-ink underline">Limits and other rooms</Link>
+              </div>
+            </section>
+          )}
 
           <section aria-label="Landmark location" className="mt-5">
             <MeetupLocationMap
