@@ -123,7 +123,7 @@ export function ResoGuess({ signedIn }: { signedIn: boolean }) {
           <p className="text-3xl font-extrabold text-ink">{total.toLocaleString("en-CA")} <span className="text-lg font-semibold text-ink-muted">/ 5,000</span></p>
           <ol className="mt-3 space-y-1 text-sm text-ink-2">
             {[...reveals].sort((a, b) => a.round - b.round).map((r) => (
-              <li key={r.round} className="flex gap-2"><span className="w-6 tabular-nums">{r.round}.</span><span className="flex-1">{r.answer.title}</span><span className="tabular-nums">{r.points}</span></li>
+              <li key={r.round} className="flex gap-2"><span className="w-6 tabular-nums">{r.round}.</span><span className="flex-1">{r.answer.title}{r.answer.source_url && <> · <a href={r.answer.source_url} target="_blank" rel="noopener noreferrer" className="text-brand-ink underline">photo source</a></>}</span><span className="tabular-nums">{r.points}</span></li>
             ))}
           </ol>
           <p className="mt-3 text-sm text-ink-muted">New photos tomorrow. Meanwhile, the <Link href="/reso" className="font-semibold text-brand-ink underline">RÉSO map</Link> shows every indoor link.</p>
