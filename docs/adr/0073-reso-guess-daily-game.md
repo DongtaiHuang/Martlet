@@ -23,4 +23,5 @@ The RÉSO map (ADR 0072) shows what connects underground, but few students go ex
 
 - Adding photos means a new entry in `scripts/reso-photos.json`, a rerun of the import script, and a new migration with the printed insert. The script reads Commons files only; local team photos need a small change to it.
 - With 13 photos a set repeats every 2–3 days, until more photos are added.
+- Known limit: the repo is public, so the seed rows in migration 052 tie each image path to its position, and every answer is shown after its guess anyway. A determined player can look answers up or remember them, and with 13 photos that takes only a few days. The leaderboard is for fun, not prizes. A larger pool, with future seed rows kept out of the repo, would make this much harder.
 - The daily set is fixed when a player starts (`reso_plays.photo_ids`), so deactivating a photo mid-day doesn't shift anyone's rounds.
