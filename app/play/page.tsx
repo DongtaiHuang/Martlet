@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CarFront, Club, Map } from "lucide-react";
+import { CarFront, Club, Map, TrainFront } from "lucide-react";
 import { MartletNav } from "@/components/layout/MartletNav";
 import { MartletFlightLoader } from "@/components/game/MartletFlightLoader";
 import { FlightLeaderboard } from "@/components/game/FlightLeaderboard";
@@ -24,6 +24,9 @@ export default function PlayPage() {
         </Link>
         <Link href="/play/blackjack" className="mt-3 flex min-h-11 items-center gap-2 rounded-2xl border border-line bg-surface p-4 font-semibold text-ink shadow-sm hover:border-brand focus-visible:outline-2 focus-visible:outline-focus">
           <Club aria-hidden="true" size={18} className="text-emerald-700 dark:text-emerald-300" /> Try your luck at blackjack <span className="ml-auto text-sm text-ink-muted">Martlet points</span>
+        </Link>
+        <Link href="/play/reso" className="mt-3 flex min-h-11 items-center gap-2 rounded-2xl border border-line bg-surface p-4 font-semibold text-ink shadow-sm hover:border-brand focus-visible:outline-2 focus-visible:outline-focus">
+          <TrainFront aria-hidden="true" size={18} className="text-fuchsia-700 dark:text-fuchsia-300" /> RÉSO Guess <span className="ml-auto text-sm text-ink-muted">Daily underground photos</span>
         </Link>
       </main>
     </div>

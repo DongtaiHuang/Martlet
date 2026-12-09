@@ -58,3 +58,11 @@ test("transfer stations carry every line they serve", () => {
 test("all four metro lines are drawn", () => {
   assert.deepEqual(METRO_LINES.map((l) => l.line).toSorted(), ["blue", "green", "orange", "yellow"]);
 });
+
+test("guesses must fall inside the game's map area", async () => {
+  const { inGuessArea } = await import("../lib/reso.ts");
+  assert.equal(inGuessArea(-73.567, 45.5), true);
+  assert.equal(inGuessArea(-73.70, 45.5), false);
+  assert.equal(inGuessArea(-73.567, 45.6), false);
+  assert.equal(inGuessArea(Number.NaN, 45.5), false);
+});

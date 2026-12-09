@@ -75,6 +75,7 @@ Short records of the significant decisions behind Martlet. Each ADR captures the
 | 0069 | [Creator cover choice](0069-creator-cover-choice.md) | Proposed |
 | 0071 | [Blackjack six-deck shoe and count](0071-blackjack-shoe-and-count.md) | Proposed |
 | 0072 | [RÉSO map from a static OpenStreetMap snapshot](0072-reso-map-static-snapshot.md) | Accepted |
+| 0073 | [RÉSO Guess: a daily photo game scored in the database](0073-reso-guess-daily-game.md) | Accepted |
 
 ## Adding a new ADR
 

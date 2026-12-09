@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { Popup, type Map as MapLibre, type MapLayerMouseEvent } from "maplibre-gl";
+import { LngLatBounds, Marker, Popup, type GeoJSONSource, type Map as MapLibre, type MapLayerMouseEvent } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { BUILDINGS, CORE_BBOX, LANDMARKS, LINE_COLOURS, LINE_NAMES, METRO_LINES, STATIONS, TUNNELS, type MetroLine } from "@/lib/reso-data";
 import { connectionsFor } from "@/lib/reso";
@@ -74,18 +74,59 @@ function addResoLayers(map: MapLibre) {
   }, paint: { "text-color": dark ? "#f5f5f4" : "#1c1917", "text-halo-color": dark ? "#1c1917" : "#ffffff", "text-halo-width": 1.5 } });
 }
 
+type Pin = [number, number];
+const GUESS_COLOUR = "#ed1b2f";
+const ANSWER_COLOUR = "#16a34a";
+
+/** The dashed line from a guess to the answer; re-added after a style swap (dark mode). Call only once the style has loaded. */
+function drawGuessLine(map: MapLibre, guess: Pin | null, answer: Pin | null) {
+  const data = { type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: guess && answer ? [guess, answer] : [] } };
+  const source = map.getSource("reso-guess-line") as GeoJSONSource | undefined;
+  if (source) { source.setData(data); return; }
+  map.addSource("reso-guess-line", { type: "geojson", data });
+  map.addLayer({ id: "reso-guess-line", type: "line", source: "reso-guess-line", paint: { "line-color": "#1c1917", "line-width": 2, "line-dasharray": [2, 2] } });
+}
+
+type ResoMapProps = {
+  /** Turns the map into a guessing board: any click picks a spot, and place popups are off. */
+  onPick?: (at: Pin) => void;
+  guess?: Pin | null;
+  answer?: Pin | null;
+  /** False while an answer is shown, so the keyboard "pin the centre" button is disabled. */
+  picking?: boolean;
+};
+
 /** The downtown RÉSO: tunnels, connected buildings, landmarks and the whole metro network (ADR 0072). */
-export function ResoMap() {
+export function ResoMap({ onPick, guess = null, answer = null, picking = true }: ResoMapProps = {}) {
   const mapEl = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibre | null>(null);
+  const pickRef = useRef(onPick);
+  const pinsRef = useRef<{ guess: Pin | null; answer: Pin | null }>({ guess, answer });
+  const markersRef = useRef<{ guess?: Marker; answer?: Marker }>({});
+  const shownAnswerRef = useRef(false);
+  // isStyleLoaded() is false while tiles load, so track the style itself: false from a style swap until style.load.
+  const styleReadyRef = useRef(false);
+  const board = Boolean(onPick);
   useMapColorMode(mapRef);
+  useEffect(() => { pickRef.current = onPick; }, [onPick]);
 
   useEffect(() => {
     if (!mapEl.current) return;
     const map = createCampusMap(mapEl.current);
-    map.on("style.load", () => addResoLayers(map));
+    map.on("styledataloading", () => { styleReadyRef.current = false; });
+    map.on("style.load", () => {
+      addResoLayers(map);
+      styleReadyRef.current = true;
+      if (board) drawGuessLine(map, pinsRef.current.guess, pinsRef.current.answer);
+    });
     map.fitBounds([[CORE_BBOX[0], CORE_BBOX[1]], [CORE_BBOX[2], CORE_BBOX[3]]], { padding: 20, duration: 0 });
     collapseCredit(map);
+    mapRef.current = map;
+    if (board) {
+      map.getCanvas().style.cursor = "crosshair";
+      map.on("click", (e) => pickRef.current?.([e.lngLat.lng, e.lngLat.lat]));
+      return () => { map.remove(); mapRef.current = null; markersRef.current = {}; };
+    }
     const popup = new Popup({ maxWidth: POPUP_MAX_WIDTH });
     map.on("click", "reso-places", (e: MapLayerMouseEvent) => {
       const f = e.features?.[0];
@@ -101,9 +142,26 @@ export function ResoMap() {
     });
     map.on("mouseenter", "reso-places", () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", "reso-places", () => { map.getCanvas().style.cursor = ""; });
-    mapRef.current = map;
     return () => { map.remove(); mapRef.current = null; };
-  }, []);
+  }, [board]);
+
+  // Guess and answer pins, plus the line between them once the answer is shown.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !board) return;
+    pinsRef.current = { guess, answer };
+    for (const [key, at, color] of [["guess", guess, GUESS_COLOUR], ["answer", answer, ANSWER_COLOUR]] as const) {
+      const current = markersRef.current[key];
+      if (!at) { current?.remove(); delete markersRef.current[key]; continue; }
+      if (current) current.setLngLat(at);
+      else markersRef.current[key] = new Marker({ color }).setLngLat(at).addTo(map);
+    }
+    if (styleReadyRef.current) drawGuessLine(map, guess, answer);
+    const hadAnswer = shownAnswerRef.current;
+    shownAnswerRef.current = Boolean(answer);
+    if (hadAnswer && !answer) map.fitBounds([[CORE_BBOX[0], CORE_BBOX[1]], [CORE_BBOX[2], CORE_BBOX[3]]], { padding: 20, duration: 600 });
+    if (guess && answer) map.fitBounds(new LngLatBounds(guess, guess).extend(answer), { padding: 60, maxZoom: 17, duration: 600 });
+  }, [board, guess, answer]);
 
   return <div className="relative">
     <div ref={mapEl} className={CAMPUS_MAP_FRAME} />
@@ -111,7 +169,15 @@ export function ResoMap() {
       {LINES.map((l) => <li key={l} className="flex items-center gap-2"><span className="inline-block h-1.5 w-4 rounded" style={{ background: LINE_COLOURS[l] }} />{LINE_NAMES[l]}</li>)}
       <li className="flex items-center gap-2"><span className="inline-block h-1.5 w-4 rounded" style={{ background: TUNNEL }} />Underground walkway</li>
       <li className="flex items-center gap-2"><span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-stone-900 bg-yellow-400" />Landmark</li>
+      {board && <li className="flex items-center gap-2"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: GUESS_COLOUR }} />Your guess</li>}
+      {board && <li className="flex items-center gap-2"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: ANSWER_COLOUR }} />Where it was</li>}
     </ul>
+    {board && (
+      <button type="button" disabled={!picking} onClick={() => { const c = mapRef.current?.getCenter(); if (c) pickRef.current?.([c.lng, c.lat]); }}
+        className="mt-2 inline-flex min-h-11 items-center rounded-full border border-line-strong px-4 text-sm font-semibold text-ink-2 hover:border-brand disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-focus">
+        Pin the map centre
+      </button>
+    )}
     <p className="mt-2 text-xs text-ink-subtle">{CREDIT}. Walkways are drawn where OpenStreetMap has mapped them, so some links may be missing.</p>
   </div>;
 }

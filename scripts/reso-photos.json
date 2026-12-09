@@ -1,0 +1,15 @@
+[
+  { "commons": "Concourse 2008 Montreal Central Station.jpg", "lng": -73.56739, "lat": 45.50046, "title": "Gare Centrale concourse", "building_id": "gare-centrale", "note": "The main train hall, linked indoors to Place Ville Marie and the Reine Elizabeth." },
+  { "commons": "Relief Montreal Station (7953214506).jpg", "lng": -73.56739, "lat": 45.50046, "title": "Gare Centrale bas-reliefs", "building_id": "gare-centrale", "note": "Art Deco reliefs from 1943 above the train hall." },
+  { "commons": "Place des Arts, Montreal metro (30393814322).jpg", "lng": -73.56832, "lat": 45.50803, "title": "Place-des-Arts station", "building_id": null, "note": "Green line; tunnels lead to the concert halls and Complexe Desjardins." },
+  { "commons": "Centre Eaton de Montreal 10.jpg", "lng": -73.57128, "lat": 45.50301, "title": "Centre Eaton atrium", "building_id": "eaton-centre", "note": "Reached indoors from McGill station." },
+  { "commons": "Station Square-Victoria-OACI - 03.jpg", "lng": -73.56311, "lat": 45.50209, "title": "Square-Victoria-OACI station", "building_id": null, "note": "Orange line, under the Quartier international." },
+  { "commons": "Underground City (29556981184).jpg", "lng": -73.5628, "lat": 45.50173, "title": "Square-Victoria tunnel", "building_id": null, "note": "Corridor between Square-Victoria station and the towers to the south." },
+  { "commons": "Turnstiles at McGill REM Station.jpg", "lng": -73.57246, "lat": 45.50224, "title": "McGill REM station", "building_id": null, "note": "The REM's deep station, connected to the green line's McGill station." },
+  { "commons": "Ville souterraine (Bonaventure métro, Montréal).jpg", "lng": -73.56696, "lat": 45.49819, "title": "Bonaventure station hall", "building_id": null, "note": "Orange line; indoor links to Place Bonaventure, Gare Centrale and the Bell Centre." },
+  { "commons": "Montreal metro peel interior.jpg", "lng": -73.57509, "lat": 45.50061, "title": "Peel station", "building_id": null, "note": "Green line, steps from Les Cours Mont-Royal." },
+  { "commons": "Promenades Cathedrale 5.jpg", "lng": -73.57016, "lat": 45.50379, "title": "Promenades Cathédrale", "building_id": "promenades-cathedrale", "note": "Shops under Christ Church Cathedral." },
+  { "commons": "Complexe Desjardins intérieur.jpg", "lng": -73.56443, "lat": 45.50746, "title": "Complexe Desjardins atrium", "building_id": "complexe-desjardins", "note": "Linked to Place-des-Arts and Place-d'Armes." },
+  { "commons": "CNIM Escalators at the Bonaventure station.jpg", "lng": -73.56696, "lat": 45.49819, "title": "Bonaventure station escalators", "building_id": null, "note": null },
+  { "commons": "Place Montréal Trust Food Court 2026.JPG", "lng": -73.5719, "lat": 45.50187, "title": "Place Montréal Trust food court", "building_id": "place-montreal-trust", "note": "Below McGill College Avenue, between McGill and Peel stations." }
+]
