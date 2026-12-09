@@ -42,3 +42,11 @@ export function connectionsFor(id: string, data: ResoData = SHIPPED): { id: stri
     .map((to) => ({ id: to, name: named.find((n) => n.id === to)?.name ?? to }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
+
+/** The area RÉSO Guess accepts guesses in; migration 052's submit_reso_guess enforces the same box. */
+export const GUESS_AREA: [number, number, number, number] = [-73.60, 45.48, -73.54, 45.53];
+
+export function inGuessArea(lng: number, lat: number): boolean {
+  const [w, s, e, n] = GUESS_AREA;
+  return lng >= w && lng <= e && lat >= s && lat <= n;
+}

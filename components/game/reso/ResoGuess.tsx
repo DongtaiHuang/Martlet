@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Trophy } from "lucide-react";
 import { resoLeaderboardAction, startResoPlayAction, submitResoGuessAction } from "@/app/play/reso/actions";
 import { ResoMap } from "@/components/map/ResoMap";
 import { BUILDINGS, STATIONS } from "@/lib/reso-data";
-import { connectionsFor } from "@/lib/reso";
+import { connectionsFor, inGuessArea } from "@/lib/reso";
 import type { Leaderboard, ResoPlay, ResoReveal } from "@/lib/reso-guess";
 
 type Pin = [number, number];
@@ -30,6 +30,8 @@ function RevealCard({ reveal, last, onNext }: { reveal: ResoReveal; last: boolea
   const building = BUILDINGS.find((b) => b.id === answer.building_id);
   const station = nearestStation(at);
   const links = building ? connectionsFor(building.id) : [];
+  const nextRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { nextRef.current?.focus(); }, []); // the Guess button just unmounted; keep keyboard focus here
   return (
     <div role="status" className="mt-4 rounded-2xl border border-line bg-surface p-4 text-sm text-ink-2 shadow-sm">
       <p className="text-lg font-bold text-ink">{reveal.points.toLocaleString("en-CA")} points · {distanceText(reveal.distance_m)}</p>
@@ -38,7 +40,7 @@ function RevealCard({ reveal, last, onNext }: { reveal: ResoReveal; last: boolea
       <p className="mt-1">Nearest metro: {station.name}{metres(station.at, at) > 30 ? ` (${Math.round(metres(station.at, at))} m)` : ""}</p>
       {building && links.length > 0 && <p className="mt-1">{building.name} connects indoors to {links.map((l) => l.name).join(", ")}.</p>}
       {answer.source_url && <p className="mt-1"><a href={answer.source_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-ink underline">Photo source on Wikimedia Commons</a></p>}
-      <button type="button" onClick={onNext} className="mt-3 inline-flex min-h-11 items-center rounded-full bg-brand px-5 font-bold text-on-brand focus-visible:outline-2 focus-visible:outline-focus">
+      <button ref={nextRef} type="button" onClick={onNext} className="mt-3 inline-flex min-h-11 items-center rounded-full bg-brand px-5 font-bold text-on-brand focus-visible:outline-2 focus-visible:outline-focus">
         {last ? "See your score" : "Next photo"}
       </button>
     </div>
@@ -90,7 +92,7 @@ export function ResoGuess({ signedIn }: { signedIn: boolean }) {
     setLoad(play);
     setPick(null);
     if (typeof play === "string") return;
-    if (dayBefore && dayBefore !== play.day) setNotice("A new day started, so here are today's photos.");
+    if (dayBefore) setNotice(dayBefore !== play.day ? "A new day started, so here are today's photos." : "That photo was already scored, so your game was reloaded.");
     setReveals(play.guesses);
     setTotal(play.total);
     setRound(firstOpenRound(play.guesses));
@@ -138,11 +140,13 @@ export function ResoGuess({ signedIn }: { signedIn: boolean }) {
 
   async function guess() {
     if (!pick || busy) return;
+    if (!inGuessArea(pick[0], pick[1])) { setNotice("Pick a spot in downtown Montréal."); return; }
     setBusy(true);
     setNotice(null);
     const result = await submitResoGuessAction(round, pick[0], pick[1]).catch(() => "error" as const);
+    if (result === "rejected") await start(play.day);
     setBusy(false);
-    if (result === "rejected") { await start(play.day); return; }
+    if (result === "rejected") return;
     if (result === "guest" || result === "error") { setNotice("Couldn't send that guess. Try again."); return; }
     setReveals((rs) => [...rs.filter((r) => r.round !== result.round), result]);
     setTotal(result.total);
@@ -167,8 +171,8 @@ export function ResoGuess({ signedIn }: { signedIn: boolean }) {
       </figure>
       {notice && <p role="status" className="mt-3 text-sm font-semibold text-brand-ink">{notice}</p>}
       <p className="mt-4 mb-2 text-sm text-ink-2">{reveal ? "Here's where it was." : pick ? "Move the pin if you like, then lock it in." : "Tap the map where you think this photo was taken."}</p>
-      <ResoMap onPick={reveal ? () => {} : setPick} guess={reveal ? [reveal.guess.lng, reveal.guess.lat] : pick} answer={reveal ? [reveal.answer.lng, reveal.answer.lat] : null} />
-      {reveal ? <RevealCard reveal={reveal} last={firstOpenRound(reveals) > ROUNDS} onNext={next} /> : (
+      <ResoMap picking={!reveal} onPick={reveal ? () => {} : setPick} guess={reveal ? [reveal.guess.lng, reveal.guess.lat] : pick} answer={reveal ? [reveal.answer.lng, reveal.answer.lat] : null} />
+      {reveal ? <RevealCard key={reveal.round} reveal={reveal} last={firstOpenRound(reveals) > ROUNDS} onNext={next} /> : (
         <button type="button" onClick={guess} disabled={!pick || busy}
           className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 font-bold text-on-brand disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-focus">
           <MapPin aria-hidden="true" size={16} /> {busy ? "Checking…" : "Guess"}
