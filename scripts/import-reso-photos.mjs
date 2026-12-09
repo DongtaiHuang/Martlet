@@ -12,7 +12,7 @@ const API = "https://commons.wikimedia.org/w/api.php";
 const HEADERS = { "User-Agent": "martlet-reso-import/1.0" };
 const OUT = new URL("../public/images/reso/", import.meta.url);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const plain = (html) => (html ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+const plain = (html) => (html ?? "").replace(/<[^>]*>/g, "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim();
 
 async function get(url, as = "json") {
   for (let wait = 5000, tries = 0; ; wait *= 2, tries++) {
