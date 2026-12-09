@@ -12,7 +12,17 @@ const API = "https://commons.wikimedia.org/w/api.php";
 const HEADERS = { "User-Agent": "martlet-reso-import/1.0" };
 const OUT = new URL("../public/images/reso/", import.meta.url);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const plain = (html) => (html ?? "").replace(/<[^>]*>/g, "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim();
+/** Text of a Commons metadata field: drops every tag (anything between < and >), then tidies spaces. */
+function plain(html) {
+  let out = "";
+  let inTag = false;
+  for (const ch of html ?? "") {
+    if (ch === "<") inTag = true;
+    else if (ch === ">") inTag = false;
+    else if (!inTag) out += ch;
+  }
+  return out.replace(/\s+/g, " ").trim();
+}
 
 async function get(url, as = "json") {
   for (let wait = 5000, tries = 0; ; wait *= 2, tries++) {
