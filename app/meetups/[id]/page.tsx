@@ -9,6 +9,7 @@ import { getMeetupViewer } from "@/components/forms/meetup-viewer";
 import { MartletNav } from "@/components/layout/MartletNav";
 import { exploreMeetupHref } from "@/components/map/explore-link";
 import { MeetupLocationMap } from "@/components/map/MeetupLocationMap";
+import { AddToCalendar } from "@/components/meetups/AddToCalendar";
 import { MeetupAlbumSection } from "@/components/meetups/MeetupAlbumSection";
 import { FlapButton } from "@/components/social/FlapButton";
 import { PeckButton } from "@/components/social/PeckButton";
@@ -73,6 +74,7 @@ export default async function MeetupDetailsPage({ params, searchParams }: { para
           <dl className="mt-5 grid gap-4 rounded-xl bg-canvas p-4 [overflow-wrap:anywhere]">
             <div><dt className="relative pl-7 text-sm font-bold"><UserRound aria-hidden="true" size={18} className="absolute top-0 left-0 text-brand-ink" />Host</dt><dd className="pl-7 text-sm text-ink-2">{meetup.host_display_name}</dd></div>
             <div><dt className="relative pl-7 text-sm font-bold"><CalendarDays aria-hidden="true" size={18} className="absolute top-0 left-0 text-brand-ink" />Starts</dt><dd className="pl-7 text-sm text-ink-2"><MeetupStartTime startsAt={meetup.starts_at} /> · lasts {formatDuration(meetup.duration_minutes ?? 60)}</dd></div>
+            {(upcoming || ongoing) && <div className="-mt-2 pl-7"><AddToCalendar meetup={meetup} /></div>}
             {/* Campus forecast for the start time (issue #138); nothing past the 7-day forecast. */}
             {upcoming && <Suspense fallback={null}><MeetupWeather startsAt={meetup.starts_at} /></Suspense>}
             <div><dt className="relative pl-7 text-sm font-bold"><MapPin aria-hidden="true" size={18} className="absolute top-0 left-0 text-brand-ink" />Meetup location</dt><dd className="pl-7 text-sm text-ink-2">
