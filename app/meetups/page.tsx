@@ -10,6 +10,7 @@ import { HeroCarousel } from "@/components/feed/HeroCarousel";
 import { MarkVisited, VISITED_COOKIE } from "@/components/feed/MarkVisited";
 import { GettingStarted } from "@/components/feed/GettingStarted";
 import { TodayStrip } from "@/components/feed/TodayStrip";
+import { MetroAlertCard } from "@/components/reso/MetroStatus";
 import { DailyCard } from "@/components/news/DailyCard";
 import { NewsPreview } from "@/components/news/NewsPreview";
 import { FlightLeaderboard } from "@/components/game/FlightLeaderboard";
@@ -167,6 +168,7 @@ export default async function MeetupsPage({
         {showHero ? <HeroCarousel /> : <h1 className="sr-only">McGill Martlet</h1>}
         <GettingStarted signedIn={Boolean(viewer)} />
         <Suspense fallback={null}><TodayStrip /></Suspense>
+        <Suspense fallback={null}><MetroAlertCard /></Suspense>
         <div className={`mt-6 gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_340px]`}>
           <section aria-labelledby="feed-heading">
             <h2 id="feed-heading" className="sr-only">{view === "past" ? "Past meetups" : "Upcoming meetups"}</h2>
