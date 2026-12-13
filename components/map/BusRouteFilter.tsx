@@ -5,7 +5,10 @@ import { X } from "lucide-react";
 import { MAX_PICKED, loadRouteIndex, routeColour, type RouteInfo } from "./bus-layers";
 
 /** Pick bus routes to show with their lines (ADR 0076). Empty = every bus. */
-export function BusRouteFilter({ picked, onChange, nearby }: { picked: string[]; onChange: (routes: string[]) => void; nearby: string[] }) {
+export function BusRouteFilter({ picked, onChange, nearby, allPaths, onAllPaths, allMissing }: {
+  picked: string[]; onChange: (routes: string[]) => void; nearby: string[];
+  allPaths: boolean; onAllPaths: (on: boolean) => void; allMissing: boolean;
+}) {
   const [routes, setRoutes] = useState<RouteInfo[]>([]);
   const [query, setQuery] = useState("");
   const listId = useId();
@@ -45,6 +48,11 @@ export function BusRouteFilter({ picked, onChange, nearby }: { picked: string[];
         {picked.length > 0 && (
           <button type="button" onClick={() => onChange([])} className="text-sm font-semibold text-brand-ink underline">All buses</button>
         )}
+        <button type="button" aria-pressed={allPaths} onClick={() => onAllPaths(!allPaths)}
+          className={`${chip} ${allPaths ? "border-brand bg-brand text-on-brand" : "border-line-strong bg-surface text-ink-soft hover:border-brand"}`}>
+          All route paths
+        </button>
+        {allMissing && <span role="status" className="text-sm text-ink-muted">Route paths aren&rsquo;t available right now.</span>}
       </form>
       {suggestions.length > 0 && !full && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -56,7 +64,7 @@ export function BusRouteFilter({ picked, onChange, nearby }: { picked: string[];
           ))}
         </div>
       )}
-      <p className="mt-2 text-xs text-ink-muted">{picked.length ? "Showing only these routes and their paths." : "Showing every bus. Pick routes to see their paths."} Arrows point the way each bus is heading.</p>
+      <p className="mt-2 text-xs text-ink-muted">{picked.length ? "Showing only these routes and their paths." : "Showing every bus. Pick routes to see their paths."}{allPaths ? " Thin lines are every route (purple: 10 min max); tap one to pick it." : ""} Arrows point the way each bus is heading.</p>
     </div>
   );
 }

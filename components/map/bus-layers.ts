@@ -8,15 +8,18 @@ import { keepTransitOnTop } from "./layer-order";
 export type RouteInfo = { id: string; name: string; frequent: boolean };
 type RouteShape = { id: string; name: string; directions: { headsign: string; line: [number, number][] }[] };
 type Collection = { type: "FeatureCollection"; features: unknown[] };
-type State = { on: boolean; buses: Bus[]; picked: string[]; shapes: Map<string, RouteShape> };
+type AllRoutes = { id: string; frequent: boolean; lines: [number, number][][] }[];
+type State = { on: boolean; buses: Bus[]; picked: string[]; shapes: Map<string, RouteShape>; allOn: boolean; all?: Collection; onPick?: (route: string) => void };
 
 /** Colours for picked routes, in pick order; unfiltered buses use BUS_COLOUR. */
 export const ROUTE_COLOURS = ["#d62828", "#2a9d8f", "#f77f00", "#6a4c93", "#1d3557", "#bc4b51"];
 export const MAX_PICKED = ROUTE_COLOURS.length;
 const BUS_COLOUR = "#1e40af";
 const LABEL_FONT = "Noto Sans Regular"; // the font both OpenFreeMap styles serve (see ResoMap)
-const LAYERS = { routes: "bus-routes", buses: "bus-positions", labels: "bus-labels" } as const;
-const SOURCES = { routes: "bus-routes", buses: "bus-positions" } as const;
+const LAYERS = { all: "bus-all-routes", routes: "bus-routes", buses: "bus-positions", labels: "bus-labels" } as const;
+const SOURCES = { all: "bus-all-routes", routes: "bus-routes", buses: "bus-positions" } as const;
+/** The STM's own colours: regular routes, and its "10 minutes max" frequent routes. */
+const STM_BLUE = "#009ee0", STM_FREQUENT = "#781b7d";
 
 const states = new WeakMap<MapLibre, State>();
 
@@ -28,12 +31,15 @@ export const routeColour = (picked: string[], route: string) => {
 function stateOf(map: MapLibre): State {
   let s = states.get(map);
   if (s) return s;
-  s = { on: false, buses: [], picked: [], shapes: new Map() };
+  s = { on: false, buses: [], picked: [], shapes: new Map(), allOn: false };
   states.set(map, s);
   map.on("style.load", () => apply(map));
   map.on("mouseenter", LAYERS.buses, () => { map.getCanvas().style.cursor = "pointer"; });
   map.on("mouseleave", LAYERS.buses, () => { map.getCanvas().style.cursor = ""; });
   map.on("click", LAYERS.buses, (e) => popup(map, e));
+  map.on("mouseenter", LAYERS.all, () => { map.getCanvas().style.cursor = "pointer"; });
+  map.on("mouseleave", LAYERS.all, () => { map.getCanvas().style.cursor = ""; });
+  map.on("click", LAYERS.all, (e) => routePopup(map, e));
   return s;
 }
 
@@ -53,6 +59,30 @@ function popup(map: MapLibre, e: MapLayerMouseEvent) {
   credit.textContent = "Data: STM (GTFS-Realtime)";
   box.append(title, age, credit);
   new Popup({ offset: 12 }).setLngLat(feature.geometry.coordinates as [number, number]).setDOMContent(box).addTo(map);
+}
+
+/** Popup for a path in the "All route paths" view, with a button to pick that route. */
+function routePopup(map: MapLibre, e: MapLayerMouseEvent) {
+  const route = String(e.features?.[0]?.properties?.route ?? "");
+  if (!route) return;
+  const s = states.get(map);
+  const box = document.createElement("div");
+  const title = document.createElement("strong");
+  const name = routeNames.get(route);
+  title.textContent = `Route ${route}${name ? ` · ${name}` : ""}`;
+  box.append(title);
+  if (s?.onPick && !s.picked.includes(route)) {
+    const pick = document.createElement("button");
+    pick.type = "button";
+    pick.className = "mt-1 block text-sm font-semibold underline";
+    pick.textContent = "Show only this route's buses";
+    const popup = new Popup({ offset: 8 });
+    pick.addEventListener("click", () => { s.onPick?.(route); popup.remove(); });
+    box.append(pick);
+    popup.setLngLat(e.lngLat).setDOMContent(box).addTo(map);
+    return;
+  }
+  new Popup({ offset: 8 }).setLngLat(e.lngLat).setDOMContent(box).addTo(map);
 }
 
 function ago(at: number): string {
@@ -108,6 +138,14 @@ function apply(map: MapLibre) {
       properties: { route, colour: routeColour(s.picked, route) },
     }))),
   }, "STM");
+  if (s.all) setData(map, SOURCES.all, s.all, "STM");
+  if (s.all && !map.getLayer(LAYERS.all)) map.addLayer({
+    id: LAYERS.all, type: "line", source: SOURCES.all, layout: { "line-join": "round", "line-cap": "round" },
+    paint: {
+      "line-color": ["case", ["get", "frequent"], STM_FREQUENT, STM_BLUE],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.8, 16, 2.5], "line-opacity": 0.55,
+    },
+  });
   if (!map.getLayer(LAYERS.routes)) map.addLayer({
     id: LAYERS.routes, type: "line", source: SOURCES.routes, layout: { "line-join": "round", "line-cap": "round" },
     paint: { "line-color": ["get", "colour"], "line-width": ["interpolate", ["linear"], ["zoom"], 11, 2, 16, 5], "line-opacity": 0.8 },
@@ -124,7 +162,10 @@ function apply(map: MapLibre) {
     layout: { "text-field": ["get", "route"], "text-font": [LABEL_FONT], "text-size": ["interpolate", ["linear"], ["zoom"], 13, 10, 17, 13], "text-offset": [0, 0.2], "text-allow-overlap": true },
     paint: { "text-color": "#ffffff" },
   });
-  for (const id of Object.values(LAYERS)) map.setLayoutProperty(id, "visibility", s.on ? "visible" : "none");
+  for (const id of Object.values(LAYERS)) {
+    const on = s.on && (id !== LAYERS.all || s.allOn);
+    if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+  }
   keepTransitOnTop(map);
 }
 
@@ -159,6 +200,29 @@ export function nearbyRoutes(buses: Bus[]): string[] {
 }
 
 const routeNames = new Map<string, string>();
+/** Draws every route's path (thin, STM colours) under the picked ones. Loads all.json once.
+ *  Returns false if it couldn't be loaded. */
+export async function setAllRoutesVisible(map: MapLibre, on: boolean): Promise<boolean> {
+  const s = stateOf(map);
+  s.allOn = on;
+  if (on && !s.all) {
+    const all = (await fetch("/stm-routes/all.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)) as AllRoutes | null;
+    if (all) s.all = {
+      type: "FeatureCollection",
+      features: all.flatMap((r) => r.lines.map((line) => ({
+        type: "Feature", geometry: { type: "LineString", coordinates: line }, properties: { route: r.id, frequent: r.frequent },
+      }))),
+    };
+  }
+  apply(map);
+  return !on || Boolean(s.all);
+}
+
+/** Called when a student picks a route from the map ("Show only this route's buses"). */
+export function onRoutePicked(map: MapLibre, pick: (route: string) => void) {
+  stateOf(map).onPick = pick;
+}
+
 let routeIndex: Promise<RouteInfo[]> | null = null;
 /** Every STM bus route, for the picker. Loaded once. */
 export function loadRouteIndex(): Promise<RouteInfo[]> {

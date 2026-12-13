@@ -2,8 +2,9 @@
 // the bus route files the Explore map loads on demand (ADR 0076). Never imported by the app.
 // Usage: download gtfs_stm.zip, unzip routes.txt, trips.txt and shapes.txt into a folder, then
 //        node scripts/import-stm-routes.mjs <folder>
-// Writes public/stm-routes/index.json (every bus route) and public/stm-routes/<route>.json (its
-// most-used shape per direction, simplified to ~5 m). Re-run when the STM changes its network.
+// Writes public/stm-routes/index.json (every bus route), public/stm-routes/<route>.json (its
+// most-used shape per direction, simplified to ~5 m) and public/stm-routes/all.json (every route's
+// paths at ~10 m, for the "All route paths" view). Re-run when the STM changes its network.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -11,6 +12,7 @@ const dir = process.argv[2];
 if (!dir) { console.error("Usage: node scripts/import-stm-routes.mjs <unzipped GTFS folder>"); process.exit(1); }
 const OUT = "public/stm-routes";
 const TOLERANCE = 0.00005; // degrees, about 5 m
+const ALL_TOLERANCE = 0.0001; // about 10 m, for all.json
 
 /** Rows of a GTFS CSV as objects. Handles quoted fields and a UTF-8 BOM. */
 function csv(file) {
@@ -91,23 +93,25 @@ for (const p of csv("shapes.txt")) {
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 const index = [];
+const all = [];
 let bytes = 0;
 for (const r of routes) {
-  const directions = [...wanted]
+  const shapes = [...wanted]
     .filter(([, w]) => w.route === r.route_id)
     .sort((a, b) => a[1].direction - b[1].direction)
-    .map(([shapeId, w]) => ({
-      headsign: w.headsign,
-      line: simplify((points.get(shapeId) ?? []).sort((a, b) => a[0] - b[0]).map(([, lng, lat]) => [lng, lat]), TOLERANCE).map(([lng, lat]) => [round(lng), round(lat)]),
-    }))
-    .filter((d) => d.line.length > 1);
+    .map(([shapeId, w]) => ({ headsign: w.headsign, raw: (points.get(shapeId) ?? []).sort((a, b) => a[0] - b[0]).map(([, lng, lat]) => [lng, lat]) }));
+  const line = (raw, tol) => simplify(raw, tol).map(([lng, lat]) => [round(lng), round(lat)]);
+  const directions = shapes.map((d) => ({ headsign: d.headsign, line: line(d.raw, TOLERANCE) })).filter((d) => d.line.length > 1);
   if (!directions.length) continue;
   const json = JSON.stringify({ id: r.route_id, name: r.route_long_name, directions });
   bytes += json.length;
   writeFileSync(join(OUT, `${r.route_id}.json`), json);
   // 781B7D is the STM colour for its "10 minutes max" frequent routes.
-  index.push({ id: r.route_id, name: r.route_long_name, frequent: r.route_color.toUpperCase() === "781B7D" });
+  const frequent = r.route_color.toUpperCase() === "781B7D";
+  index.push({ id: r.route_id, name: r.route_long_name, frequent });
+  all.push({ id: r.route_id, frequent, lines: shapes.map((d) => line(d.raw, ALL_TOLERANCE)).filter((l) => l.length > 1) });
 }
 index.sort((a, b) => Number(a.id) - Number(b.id) || a.id.localeCompare(b.id));
 writeFileSync(join(OUT, "index.json"), JSON.stringify(index));
+writeFileSync(join(OUT, "all.json"), JSON.stringify(all));
 console.error(`${index.length} routes, ${(bytes / 1024).toFixed(0)} KB of shapes`);

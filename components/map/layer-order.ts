@@ -3,7 +3,7 @@ import type { Map as MapLibre } from "maplibre-gl";
 // Transit lines must sit above the 3D buildings (base map, McGill, meetup and dark-mode
 // extrusions are added at different times), or tall buildings hide them. Bottom to top:
 const TRANSIT_LAYERS = [
-  "transit-metro-lines", "bus-routes", "transit-metro-stations", "transit-bixi", "bus-positions", "bus-labels",
+  "bus-all-routes", "transit-metro-lines", "bus-routes", "transit-metro-stations", "transit-bixi", "bus-positions", "bus-labels",
 ];
 
 /** Moves the transit layers that exist to the top of the map, in order. Cheap; safe to call often. */
