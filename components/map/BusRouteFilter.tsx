@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { X } from "lucide-react";
-import { MAX_PICKED, loadRouteIndex, routeColour, type RouteInfo } from "./bus-layers";
+import { MAX_PICKED, STM_BLUE, STM_FREQUENT, loadRouteIndex, routeColour, type RouteInfo } from "./bus-layers";
 
 /** Pick bus routes to show with their lines (ADR 0076). Empty = every bus. */
 export function BusRouteFilter({ picked, onChange, nearby, allPaths, onAllPaths, allMissing }: {
@@ -64,7 +64,13 @@ export function BusRouteFilter({ picked, onChange, nearby, allPaths, onAllPaths,
           ))}
         </div>
       )}
-      <p className="mt-2 text-xs text-ink-muted">{picked.length ? "Showing only these routes and their paths." : "Showing every bus. Pick routes to see their paths."}{allPaths ? " Thin lines are every route (purple: 10 min max); tap one to pick it." : ""} Arrows point the way each bus is heading.</p>
+      {allPaths && !allMissing && (
+        <ul aria-label="Route path colours" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
+          <li className="flex items-center gap-1.5"><span aria-hidden className="inline-block h-1 w-5 rounded-full" style={{ background: STM_BLUE }} />Regular route</li>
+          <li className="flex items-center gap-1.5"><span aria-hidden className="inline-block h-1 w-5 rounded-full" style={{ background: STM_FREQUENT }} />10 min max</li>
+        </ul>
+      )}
+      <p className="mt-2 text-xs text-ink-muted">{picked.length ? "Showing only these routes and their paths." : "Showing every bus. Pick routes to see their paths."}{allPaths ? " Thin lines are every route; tap one to see its number and pick it." : ""} Arrows point the way each bus is heading.</p>
     </div>
   );
 }
