@@ -13,6 +13,7 @@ import { TodayStrip } from "@/components/feed/TodayStrip";
 import { MetroAlertCard } from "@/components/reso/MetroStatus";
 import { DailyCard } from "@/components/news/DailyCard";
 import { NewsPreview } from "@/components/news/NewsPreview";
+import { MontrealWidget } from "@/components/events/MontrealWidget";
 import { FlightLeaderboard } from "@/components/game/FlightLeaderboard";
 import { MartletFlightLoader } from "@/components/game/MartletFlightLoader";
 import { MartletNav } from "@/components/layout/MartletNav";
@@ -148,6 +149,7 @@ export default async function MeetupsPage({
     ),
     daily: () => <DailyCard />,
     news: () => <Suspense fallback={null}><NewsPreview /></Suspense>,
+    montreal: () => <Suspense fallback={null}><MontrealWidget /></Suspense>,
     flight: () => (
       <section aria-labelledby="flight-heading" className="rounded-2xl border border-line bg-surface p-4 shadow-sm">
         <div className="mb-3 flex items-baseline justify-between gap-3">
