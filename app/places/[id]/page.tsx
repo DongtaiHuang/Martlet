@@ -42,7 +42,7 @@ export default async function PlacePage({ params }: { params: Promise<{ id: stri
               <p className="text-sm font-bold text-ink-muted">{PLACE_KIND_INFO[place.kind].label}</p>
               <h1 className="text-3xl font-extrabold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{place.name}</h1>
               {place.address && <p className="mt-1 text-ink-muted">{place.address}</p>}
-              <NearestMetro latitude={place.latitude} longitude={place.longitude} className="mt-2" />
+              <NearestMetro latitude={place.latitude} longitude={place.longitude} live className="mt-2" />
             </div>
           </div>
           {place.description && <p className="mt-4 text-ink-2">{place.description}</p>}
