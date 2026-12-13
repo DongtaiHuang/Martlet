@@ -3,6 +3,7 @@
 // loaded only for the routes the student picks. Layers are re-added after every style swap.
 import { Popup, type Map as MapLibre, type MapLayerMouseEvent } from "maplibre-gl";
 import type { Bus } from "@/lib/stm-buses";
+import { keepTransitOnTop } from "./layer-order";
 
 export type RouteInfo = { id: string; name: string; frequent: boolean };
 type RouteShape = { id: string; name: string; directions: { headsign: string; line: [number, number][] }[] };
@@ -107,11 +108,10 @@ function apply(map: MapLibre) {
       properties: { route, colour: routeColour(s.picked, route) },
     }))),
   }, "STM");
-  const beforeSymbols = map.getStyle().layers.find((layer) => layer.type === "symbol")?.id;
   if (!map.getLayer(LAYERS.routes)) map.addLayer({
     id: LAYERS.routes, type: "line", source: SOURCES.routes, layout: { "line-join": "round", "line-cap": "round" },
     paint: { "line-color": ["get", "colour"], "line-width": ["interpolate", ["linear"], ["zoom"], 11, 2, 16, 5], "line-opacity": 0.8 },
-  }, beforeSymbols);
+  });
   if (!map.getLayer(LAYERS.buses)) map.addLayer({
     id: LAYERS.buses, type: "symbol", source: SOURCES.buses,
     layout: {
@@ -125,6 +125,7 @@ function apply(map: MapLibre) {
     paint: { "text-color": "#ffffff" },
   });
   for (const id of Object.values(LAYERS)) map.setLayoutProperty(id, "visibility", s.on ? "visible" : "none");
+  keepTransitOnTop(map);
 }
 
 /** Shows or hides live buses, fetching fresh positions when shown; call again to refresh.
