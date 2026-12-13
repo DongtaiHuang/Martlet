@@ -3,6 +3,8 @@
 // server, cached for an hour and shared by every student. Distances use a fixed campus point,
 // never a student's position (ADR 0008).
 
+import { addDays } from "./meetup-calendar.ts";
+
 export type EventSource = "city" | "ticketmaster";
 export interface MtlEvent {
   id: string;
@@ -137,6 +139,24 @@ export function sortEvents(events: MtlEvent[], today: string): MtlEvent[] {
     if (ao !== bo) return ao ? 1 : -1;
     return startDay(a).localeCompare(startDay(b)) || a.start.localeCompare(b.start) || a.title.localeCompare(b.title);
   });
+}
+
+export type EventDay = { starting: MtlEvent[]; running: MtlEvent[] };
+
+/** Each day from `first` to `last`: the events starting that day (by start time), and the longer
+ *  ones already running (multi-day until their end; one that started earlier without an end, only
+ *  on `first`). The calendar view draws the starting ones and lists the running ones apart. */
+export function eventsByDay(events: MtlEvent[], first: string, last: string): Record<string, EventDay> {
+  const days: Record<string, EventDay> = {};
+  for (let d = first; d <= last; d = addDays(d, 1)) days[d] = { starting: [], running: [] };
+  const sorted = [...events].sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title));
+  for (const e of sorted) {
+    const start = startDay(e);
+    if (days[start]) days[start].starting.push(e);
+    const until = e.end ?? (start < first ? first : start);
+    for (let d = start < first ? first : addDays(start, 1); d <= until && d <= last; d = addDays(d, 1)) days[d].running.push(e);
+  }
+  return days;
 }
 
 export type EventsResult = { events: MtlEvent[]; city: boolean; ticketmaster: boolean | null; now: number; today: string };
