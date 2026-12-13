@@ -1,11 +1,12 @@
 // Live STM buses on the Explore map (ADR 0076), next to the metro and BIXI layers (ADR 0075).
 // Positions come from /api/buses; route lines from public/stm-routes (scripts/import-stm-routes.mjs),
 // loaded only for the routes the student picks. Layers are re-added after every style swap.
-import { Popup, type Map as MapLibre, type MapLayerMouseEvent } from "maplibre-gl";
+import { Popup, type Map as MapLibre, type MapLayerMouseEvent, type MapMouseEvent } from "maplibre-gl";
 import type { Bus } from "@/lib/stm-buses";
+import { routesUnderTap, type RouteInfo } from "@/lib/bus-route-picks";
 import { keepTransitOnTop } from "./layer-order";
 
-export type RouteInfo = { id: string; name: string; frequent: boolean };
+export type { RouteInfo };
 type RouteShape = { id: string; name: string; directions: { headsign: string; line: [number, number][] }[] };
 type Collection = { type: "FeatureCollection"; features: unknown[] };
 type AllRoutes = { id: string; frequent: boolean; lines: [number, number][][] }[];
@@ -16,10 +17,19 @@ export const ROUTE_COLOURS = ["#d62828", "#2a9d8f", "#f77f00", "#6a4c93", "#1d35
 export const MAX_PICKED = ROUTE_COLOURS.length;
 const BUS_COLOUR = "#1e40af";
 const LABEL_FONT = "Noto Sans Regular"; // the font both OpenFreeMap styles serve (see ResoMap)
-const LAYERS = { all: "bus-all-routes", routes: "bus-routes", buses: "bus-positions", labels: "bus-labels" } as const;
+const LAYERS = {
+  all: "bus-all-routes", allHover: "bus-all-hover", allHit: "bus-all-hit", allLabels: "bus-all-labels",
+  routes: "bus-routes", routesHit: "bus-routes-hit", routeLabels: "bus-route-labels",
+  buses: "bus-positions", labels: "bus-labels",
+} as const;
+/** Layers of the "All route paths" view, shown only while it is on. */
+const ALL_PATH_LAYERS: string[] = [LAYERS.all, LAYERS.allHover, LAYERS.allHit, LAYERS.allLabels];
+/** Invisible, wide copies of the paths, so a finger can hit a 1 px line. */
+const HIT_LAYERS = [LAYERS.allHit, LAYERS.routesHit];
+const HIT_WIDTH = 16;
 const SOURCES = { all: "bus-all-routes", routes: "bus-routes", buses: "bus-positions" } as const;
 /** The STM's own colours: regular routes, and its "10 minutes max" frequent routes. */
-const STM_BLUE = "#009ee0", STM_FREQUENT = "#781b7d";
+export const STM_BLUE = "#009ee0", STM_FREQUENT = "#781b7d";
 
 const states = new WeakMap<MapLibre, State>();
 
@@ -37,9 +47,14 @@ function stateOf(map: MapLibre): State {
   map.on("mouseenter", LAYERS.buses, () => { map.getCanvas().style.cursor = "pointer"; });
   map.on("mouseleave", LAYERS.buses, () => { map.getCanvas().style.cursor = ""; });
   map.on("click", LAYERS.buses, (e) => popup(map, e));
-  map.on("mouseenter", LAYERS.all, () => { map.getCanvas().style.cursor = "pointer"; });
-  map.on("mouseleave", LAYERS.all, () => { map.getCanvas().style.cursor = ""; });
-  map.on("click", LAYERS.all, (e) => routePopup(map, e));
+  for (const id of HIT_LAYERS) {
+    map.on("mouseenter", id, () => { map.getCanvas().style.cursor = "pointer"; });
+    map.on("mouseleave", id, () => { map.getCanvas().style.cursor = ""; });
+  }
+  // Desktop: the path under the pointer is drawn thicker.
+  map.on("mousemove", LAYERS.allHit, (e) => setHover(map, String(e.features?.[0]?.properties?.route ?? "")));
+  map.on("mouseleave", LAYERS.allHit, () => setHover(map, ""));
+  map.on("click", (e) => void routesPopup(map, e));
   return s;
 }
 
@@ -61,28 +76,57 @@ function popup(map: MapLibre, e: MapLayerMouseEvent) {
   new Popup({ offset: 12 }).setLngLat(feature.geometry.coordinates as [number, number]).setDOMContent(box).addTo(map);
 }
 
-/** Popup for a path in the "All route paths" view, with a button to pick that route. */
-function routePopup(map: MapLibre, e: MapLayerMouseEvent) {
-  const route = String(e.features?.[0]?.properties?.route ?? "");
-  if (!route) return;
+function setHover(map: MapLibre, route: string) {
+  if (map.getLayer(LAYERS.allHover)) map.setFilter(LAYERS.allHover, ["==", ["get", "route"], route]);
+}
+
+/** Popup listing every route path under a tap, each with its colour, number and name, and a
+ *  button to show only that route's buses. Taps on a bus open the bus popup instead. */
+async function routesPopup(map: MapLibre, e: MapMouseEvent) {
   const s = states.get(map);
+  const layers = HIT_LAYERS.filter((id) => map.getLayer(id));
+  if (!s?.on || !layers.length) return;
+  if (map.getLayer(LAYERS.buses) && map.queryRenderedFeatures(e.point, { layers: [LAYERS.buses] }).length) return;
+  const { x, y } = e.point, r = 4;
+  const hits = map.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], { layers });
+  if (!hits.length) return;
+  const routes = routesUnderTap(hits.map((f) => f.properties ?? {}), s.picked, await loadRouteIndex());
+  const popup = new Popup({ offset: 8, maxWidth: "280px" });
   const box = document.createElement("div");
-  const title = document.createElement("strong");
-  const name = routeNames.get(route);
-  title.textContent = `Route ${route}${name ? ` · ${name}` : ""}`;
-  box.append(title);
-  if (s?.onPick && !s.picked.includes(route)) {
-    const pick = document.createElement("button");
-    pick.type = "button";
-    pick.className = "mt-1 block text-sm font-semibold underline";
-    pick.textContent = "Show only this route's buses";
-    const popup = new Popup({ offset: 8 });
-    pick.addEventListener("click", () => { s.onPick?.(route); popup.remove(); });
-    box.append(pick);
-    popup.setLngLat(e.lngLat).setDOMContent(box).addTo(map);
-    return;
+  const title = document.createElement("p");
+  title.className = "text-xs opacity-70";
+  title.textContent = routes.length > 1 ? `${routes.length} bus routes here` : "Bus route";
+  const list = document.createElement("ul");
+  list.className = "mt-1 space-y-1.5";
+  for (const route of routes) {
+    const item = document.createElement("li");
+    item.className = "flex items-center gap-2";
+    const swatch = document.createElement("span");
+    swatch.setAttribute("aria-hidden", "true");
+    swatch.className = "inline-block h-3 w-5 shrink-0 rounded-sm";
+    swatch.style.background = route.picked ? routeColour(s.picked, route.id) : route.frequent ? STM_FREQUENT : STM_BLUE;
+    const label = document.createElement("span");
+    label.className = "min-w-0 flex-1 text-sm";
+    const number = document.createElement("strong");
+    number.textContent = route.id;
+    label.append(number, `${route.name ? ` ${route.name}` : ""}${route.frequent ? " · 10 min max" : ""}`);
+    item.append(swatch, label);
+    if (!route.picked && s.onPick && s.picked.length < MAX_PICKED) {
+      const pick = document.createElement("button");
+      pick.type = "button";
+      pick.className = "shrink-0 text-xs font-semibold underline";
+      pick.textContent = "Show buses";
+      pick.setAttribute("aria-label", `Show only route ${route.id}'s buses`);
+      pick.addEventListener("click", () => { s.onPick?.(route.id); popup.remove(); });
+      item.append(pick);
+    }
+    list.append(item);
   }
-  new Popup({ offset: 8 }).setLngLat(e.lngLat).setDOMContent(box).addTo(map);
+  const credit = document.createElement("p");
+  credit.className = "mt-1.5 text-xs opacity-70";
+  credit.textContent = "Data: STM (GTFS)";
+  box.append(title, list, credit);
+  popup.setLngLat(e.lngLat).setDOMContent(box).addTo(map);
 }
 
 function ago(at: number): string {
@@ -146,9 +190,32 @@ function apply(map: MapLibre) {
       "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.8, 16, 2.5], "line-opacity": 0.55,
     },
   });
+  if (s.all && !map.getLayer(LAYERS.allHover)) map.addLayer({
+    id: LAYERS.allHover, type: "line", source: SOURCES.all, filter: ["==", ["get", "route"], ""],
+    layout: { "line-join": "round", "line-cap": "round" },
+    paint: { "line-color": ["case", ["get", "frequent"], STM_FREQUENT, STM_BLUE], "line-width": ["interpolate", ["linear"], ["zoom"], 11, 3, 16, 6] },
+  });
+  if (s.all && !map.getLayer(LAYERS.allHit)) map.addLayer({
+    id: LAYERS.allHit, type: "line", source: SOURCES.all, paint: { "line-color": "#000000", "line-opacity": 0, "line-width": HIT_WIDTH },
+  });
+  // Route numbers along every path once the map is zoomed to street level.
+  if (s.all && !map.getLayer(LAYERS.allLabels)) map.addLayer({
+    id: LAYERS.allLabels, type: "symbol", source: SOURCES.all, minzoom: 14,
+    layout: { "symbol-placement": "line", "symbol-spacing": 300, "text-field": ["get", "route"], "text-font": [LABEL_FONT], "text-size": 11 },
+    paint: { "text-color": ["case", ["get", "frequent"], STM_FREQUENT, STM_BLUE], "text-halo-color": "#ffffff", "text-halo-width": 2 },
+  });
   if (!map.getLayer(LAYERS.routes)) map.addLayer({
     id: LAYERS.routes, type: "line", source: SOURCES.routes, layout: { "line-join": "round", "line-cap": "round" },
     paint: { "line-color": ["get", "colour"], "line-width": ["interpolate", ["linear"], ["zoom"], 11, 2, 16, 5], "line-opacity": 0.8 },
+  });
+  if (!map.getLayer(LAYERS.routesHit)) map.addLayer({
+    id: LAYERS.routesHit, type: "line", source: SOURCES.routes, paint: { "line-color": "#000000", "line-opacity": 0, "line-width": HIT_WIDTH },
+  });
+  // Picked routes: the number repeats along the path, white on the route's colour (like its chip).
+  if (!map.getLayer(LAYERS.routeLabels)) map.addLayer({
+    id: LAYERS.routeLabels, type: "symbol", source: SOURCES.routes, minzoom: 11,
+    layout: { "symbol-placement": "line", "symbol-spacing": 220, "text-field": ["get", "route"], "text-font": [LABEL_FONT], "text-size": 12 },
+    paint: { "text-color": "#ffffff", "text-halo-color": ["get", "colour"], "text-halo-width": 3 },
   });
   if (!map.getLayer(LAYERS.buses)) map.addLayer({
     id: LAYERS.buses, type: "symbol", source: SOURCES.buses,
@@ -163,7 +230,7 @@ function apply(map: MapLibre) {
     paint: { "text-color": "#ffffff" },
   });
   for (const id of Object.values(LAYERS)) {
-    const on = s.on && (id !== LAYERS.all || s.allOn);
+    const on = s.on && (!ALL_PATH_LAYERS.includes(id) || s.allOn);
     if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
   }
   keepTransitOnTop(map);
