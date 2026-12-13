@@ -53,3 +53,26 @@ test("rejects malformed responses", () => {
 test("strips HTML from STM messages", () => {
   assert.equal(plainText('Closed. <a class="external" href="https://x">View the impacts.</a>&nbsp;'), "Closed. View the impacts.");
 });
+
+test("disruptedLines keeps only this station's lines that are disrupted", async () => {
+  const { disruptedLines } = await import("../lib/stm.ts");
+  const status = [
+    { line: "green", normal: false, message: "Slow service" },
+    { line: "orange", normal: false, message: "Stopped" },
+    { line: "yellow", normal: true, message: null },
+    { line: "blue", normal: null, message: null },
+  ];
+  assert.deepEqual(disruptedLines(["green"], status).map((s) => s.line), ["green"]);
+  assert.deepEqual(disruptedLines(["orange", "green"], status).map((s) => s.line), ["green", "orange"]);
+  assert.deepEqual(disruptedLines(["yellow", "blue"], status), []);
+  assert.deepEqual(disruptedLines(["green"], null), []);
+});
+
+test("liveStatusMatters from 3 hours before a meetup until it ends", async () => {
+  const { liveStatusMatters } = await import("../lib/stm.ts");
+  const start = Date.parse("2026-12-13T18:00:00Z"), end = start + 60 * 60_000, h = 60 * 60_000;
+  assert.equal(liveStatusMatters(start, end, start - 3 * h - 1), false);
+  assert.equal(liveStatusMatters(start, end, start - 3 * h), true);
+  assert.equal(liveStatusMatters(start, end, start + 30 * 60_000), true);
+  assert.equal(liveStatusMatters(start, end, end), false);
+});

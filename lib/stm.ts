@@ -56,6 +56,14 @@ export function parseMetroStatus(json: unknown, now: number): LineStatus[] | nul
 
 export const disrupted = (status: LineStatus[]) => status.filter((s) => s.normal === false);
 
+/** The disrupted lines among a station's own lines, in line order; empty without status. */
+export const disruptedLines = (lines: MetroLine[], status: LineStatus[] | null) =>
+  (status ?? []).filter((s) => s.normal === false && lines.includes(s.line));
+
+/** Live status describes right now, so it only matters from 3 hours before a meetup until it ends. */
+export const liveStatusMatters = (startsAtMs: number, endsAtMs: number, now = Date.now()) =>
+  now >= startsAtMs - 3 * 60 * 60_000 && now < endsAtMs;
+
 /** Metro status now, or null without a key or when the STM API fails. Shared cache, 2 minutes. */
 export async function getMetroStatus(): Promise<LineStatus[] | null> {
   const key = process.env.STM_API_KEY?.trim();

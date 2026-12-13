@@ -16,7 +16,8 @@ import { PeckButton } from "@/components/social/PeckButton";
 import { findCampusLocationForMeetup } from "@/lib/locations";
 import { hasMeetupCoordinates, UNMAPPED_LOCATION_NOTE } from "@/lib/meetup-location";
 import { getMeetup } from "@/lib/meetups";
-import { formatDuration, meetupPhase } from "@/lib/meetup-window";
+import { endsAtMs, formatDuration, meetupPhase } from "@/lib/meetup-window";
+import { liveStatusMatters } from "@/lib/stm";
 import { getPlace } from "@/lib/places";
 import { PLACE_KIND_INFO } from "@/lib/place-kinds";
 import { MeetupReactions } from "./MeetupReactions";
@@ -85,7 +86,7 @@ export default async function MeetupDetailsPage({ params, searchParams }: { para
                   {meetup.location_name}<span className="sr-only">, view on the meetup map</span>
                 </Link>
               ) : meetup.location_name}
-              {hasMeetupCoordinates(meetup) && <NearestMetro latitude={meetup.latitude} longitude={meetup.longitude} className="mt-1" />}
+              {hasMeetupCoordinates(meetup) && <NearestMetro latitude={meetup.latitude} longitude={meetup.longitude} live={!cancelled && liveStatusMatters(Date.parse(meetup.starts_at), endsAtMs(meetup))} className="mt-1" />}
             </dd></div>
           </dl>
           {hasMeetupCoordinates(meetup) ? <section aria-label="Meetup map" className="mt-4">
