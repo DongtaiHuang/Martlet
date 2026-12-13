@@ -20,7 +20,9 @@ import { hasMeetupCoordinates } from "@/lib/meetup-location";
 import Link from "next/link";
 import { hasGoogleMaps } from "@/lib/google-maps";
 import { GoogleOverviewMap } from "./GoogleOverviewMap";
-import { setBixiVisible, setBusesVisible, setMetroVisible } from "./transit-layers";
+import { setBixiVisible, setMetroVisible } from "./transit-layers";
+import { nearbyRoutes, setBusesVisible, setPickedRoutes } from "./bus-layers";
+import { BusRouteFilter } from "./BusRouteFilter";
 
 const FOCUS_ZOOM = 17;
 
@@ -67,6 +69,8 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS, places =
   const [bixiMissing, setBixiMissing] = useState(false);
   const [busesOn, setBusesOn] = useState(false);
   const [busesMissing, setBusesMissing] = useState(false);
+  const [busRoutes, setBusRoutes] = useState<string[]>([]);
+  const [busesNearby, setBusesNearby] = useState<string[]>([]);
   const showMeetups = layer === "all" || layer === "meetups";
   // Kind chips only appear on the Places layer, and only for kinds that have a place.
   const showPlaceKinds = layer === "places";
@@ -178,11 +182,19 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS, places =
     const map = mapRef.current;
     if (!map) return;
     let live = true;
-    const load = () => void setBusesVisible(map, busesOn).then((ok) => { if (live) setBusesMissing(busesOn && !ok); });
+    const load = () => void setBusesVisible(map, busesOn).then((buses) => {
+      if (!live) return;
+      setBusesMissing(busesOn && !buses.length);
+      setBusesNearby(nearbyRoutes(buses));
+    });
     load();
     const timer = busesOn ? window.setInterval(load, 30_000) : undefined;
     return () => { live = false; window.clearInterval(timer); };
   }, [busesOn]);
+
+  useEffect(() => {
+    if (mapRef.current) void setPickedRoutes(mapRef.current, busRoutes);
+  }, [busRoutes]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -270,6 +282,9 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS, places =
           {busesMissing && <span role="status" className="text-sm text-ink-muted">Live bus positions aren&rsquo;t available right now.</span>}
           {bixiMissing && <span role="status" className="text-sm text-ink-muted">BIXI availability isn&rsquo;t available right now.</span>}
         </div>
+      )}
+      {!hasGoogleMaps && busesOn && (
+        <BusRouteFilter picked={busRoutes} onChange={setBusRoutes} nearby={busesNearby} />
       )}
       {hasGoogleMaps ? <GoogleOverviewMap pins={googlePins} focusId={focusId} className={CAMPUS_MAP_FRAME} /> : (
         <div ref={ref} aria-label="Map of McGill meetups and landmarks" className={CAMPUS_MAP_FRAME} />
