@@ -20,6 +20,7 @@ import { getPlace } from "@/lib/places";
 import { PLACE_KIND_INFO } from "@/lib/place-kinds";
 import { MeetupReactions } from "./MeetupReactions";
 import { MeetupWeather } from "@/components/weather/MeetupWeather";
+import { NearestMetro } from "@/components/transit/NearestMetro";
 import { MeetupStartTime } from "./MeetupStartTime";
 
 export const dynamic = "force-dynamic";
@@ -82,6 +83,7 @@ export default async function MeetupDetailsPage({ params, searchParams }: { para
                   {meetup.location_name}<span className="sr-only">, view on the meetup map</span>
                 </Link>
               ) : meetup.location_name}
+              {hasMeetupCoordinates(meetup) && <NearestMetro latitude={meetup.latitude} longitude={meetup.longitude} className="mt-1" />}
             </dd></div>
           </dl>
           {hasMeetupCoordinates(meetup) ? <section aria-label="Meetup map" className="mt-4">
