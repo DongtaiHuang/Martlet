@@ -20,6 +20,7 @@ import { hasMeetupCoordinates } from "@/lib/meetup-location";
 import Link from "next/link";
 import { hasGoogleMaps } from "@/lib/google-maps";
 import { GoogleOverviewMap } from "./GoogleOverviewMap";
+import { setBixiVisible, setMetroVisible } from "./transit-layers";
 
 const FOCUS_ZOOM = 17;
 
@@ -60,6 +61,10 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS, places =
   const [active, setActive] = useState<MeetupCategory | "all">("all");
   const [layer, setLayer] = useState<"all" | "meetups" | "landmarks" | "places">("all");
   const [placeKind, setPlaceKind] = useState<PlaceKind | "all">("all");
+  // Getting around (MapLibre only): metro lines and BIXI stations, off by default.
+  const [metroOn, setMetroOn] = useState(false);
+  const [bixiOn, setBixiOn] = useState(false);
+  const [bixiMissing, setBixiMissing] = useState(false);
   const showMeetups = layer === "all" || layer === "meetups";
   // Kind chips only appear on the Places layer, and only for kinds that have a place.
   const showPlaceKinds = layer === "places";
@@ -155,6 +160,18 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS, places =
   }, [shownPlaces, router]);
 
   useEffect(() => {
+    if (mapRef.current) void setMetroVisible(mapRef.current, metroOn);
+  }, [metroOn]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    let live = true;
+    void setBixiVisible(map, bixiOn).then((ok) => { if (live) setBixiMissing(bixiOn && !ok); });
+    return () => { live = false; };
+  }, [bixiOn]);
+
+  useEffect(() => {
     const map = mapRef.current;
     if (!map || focusId) return;
     const hasPublicMeetup = meetups.some((meetup) => PUBLIC_VENUES.some((venue) =>
@@ -231,6 +248,14 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS, places =
       )}
       {/* Keep this className constant: MapLibre adds its own classes to the container, and
           React rewriting className would remove them and break the map's positioning. */}
+      {!hasGoogleMaps && (
+        <div role="group" aria-label="Getting around" className="mb-3 flex flex-wrap items-center gap-2">
+          <span className="text-sm font-semibold text-ink-muted">Getting around:</span>
+          <button type="button" aria-pressed={metroOn} onClick={() => setMetroOn((on) => !on)} className={`${chip} ${chipState(metroOn)}`}>Metro</button>
+          <button type="button" aria-pressed={bixiOn} onClick={() => setBixiOn((on) => !on)} className={`${chip} ${chipState(bixiOn)}`}>BIXI bikes</button>
+          {bixiMissing && <span role="status" className="text-sm text-ink-muted">BIXI availability isn&rsquo;t available right now.</span>}
+        </div>
+      )}
       {hasGoogleMaps ? <GoogleOverviewMap pins={googlePins} focusId={focusId} className={CAMPUS_MAP_FRAME} /> : (
         <div ref={ref} aria-label="Map of McGill meetups and landmarks" className={CAMPUS_MAP_FRAME} />
       )}
