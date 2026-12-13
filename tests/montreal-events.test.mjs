@@ -55,3 +55,21 @@ test("ongoing events sort last", () => {
   assert.equal(a.id, "new");
   assert.equal(isOngoing(b, today), true);
 });
+
+test("eventsByDay: starting events by day, multi-day ones as running, within the window", async () => {
+  const { eventsByDay } = await import("../lib/montreal-events.ts");
+  const ev = (id, start, end = null) => ({ id, start, end, title: id });
+  const days = eventsByDay([
+    ev("show", "2026-12-14T01:00:00Z"), // 20:00 on Dec 13 in Montréal
+    ev("expo", "2026-12-01", "2026-12-15"),
+    ev("fair", "2026-12-14", "2026-12-16"),
+    ev("old", "2026-12-10"), // started before today, no end: running today only
+    ev("later", "2027-01-30"),
+  ], "2026-12-13", "2026-12-15");
+  assert.deepEqual(Object.keys(days), ["2026-12-13", "2026-12-14", "2026-12-15"]);
+  assert.deepEqual(days["2026-12-13"].starting.map((e) => e.id), ["show"]);
+  assert.deepEqual(days["2026-12-13"].running.map((e) => e.id).sort(), ["expo", "old"]);
+  assert.deepEqual(days["2026-12-14"].starting.map((e) => e.id), ["fair"]);
+  assert.deepEqual(days["2026-12-14"].running.map((e) => e.id), ["expo"]);
+  assert.deepEqual(days["2026-12-15"].running.map((e) => e.id).sort(), ["expo", "fair"]);
+});

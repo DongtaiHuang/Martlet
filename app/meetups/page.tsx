@@ -26,6 +26,7 @@ import { listGroupsForYou } from "@/lib/groups";
 import { GroupsForYou } from "@/components/groups/GroupsForYou";
 import { listMeetups, listPastMeetups } from "@/lib/meetups";
 import { endsAtMs } from "@/lib/meetup-window";
+import { feedLayout, type FeedLayout } from "@/lib/meetup-calendar";
 import { PastMeetupList } from "@/components/feed/PastMeetupList";
 import { getCurrentUser } from "@/lib/supabase/auth";
 import { getDataMode } from "@/lib/supabase/env";
@@ -73,7 +74,7 @@ async function PastMeetups() {
   return <PastMeetupList meetups={past} />;
 }
 
-async function UpcomingMeetups() {
+async function UpcomingMeetups({ layout }: { layout: FeedLayout }) {
   const live = getDataMode() === "live";
   const viewer = live ? await getCurrentUser().catch(() => null) : null;
 
@@ -97,7 +98,7 @@ async function UpcomingMeetups() {
       )}
       {live && !viewer && <GuestBanner />}
       <GroupsForYou groups={groupsForYou} />
-      <MeetupFeed meetups={upcoming} viewerId={viewer?.id ?? null} myCourses={myCourses} />
+      <MeetupFeed meetups={upcoming} viewerId={viewer?.id ?? null} myCourses={myCourses} layout={layout} />
     </>
   );
 }
@@ -123,7 +124,7 @@ function FeedLoading({ subject }: { subject: FeedView }) {
 export default async function MeetupsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string | string[]; trend?: string | string[] }>;
+  searchParams: Promise<{ view?: string | string[]; trend?: string | string[]; layout?: string | string[] }>;
 }) {
   const params = await searchParams;
   // Landmarks left the feed toggle; old links go to their own page.
@@ -177,7 +178,7 @@ export default async function MeetupsPage({
             <FeedViewToggle view={view} />
             {/* key: show the loading state again when switching views */}
             <Suspense key={view} fallback={<FeedLoading subject={view} />}>
-              {view === "past" ? <PastMeetups /> : <UpcomingMeetups />}
+              {view === "past" ? <PastMeetups /> : <UpcomingMeetups layout={feedLayout(params.layout)} />}
             </Suspense>
           </section>
           <aside aria-label="Campus widgets" className="mt-10 lg:mt-0">
