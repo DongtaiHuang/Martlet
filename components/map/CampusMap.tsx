@@ -21,6 +21,8 @@ import Link from "next/link";
 import { hasGoogleMaps } from "@/lib/google-maps";
 import { GoogleOverviewMap } from "./GoogleOverviewMap";
 import { setBixiVisible, setMetroVisible } from "./transit-layers";
+import { nearbyRoutes, setBusesVisible, setPickedRoutes } from "./bus-layers";
+import { BusRouteFilter } from "./BusRouteFilter";
 
 const FOCUS_ZOOM = 17;
 
@@ -65,6 +67,10 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS, places =
   const [metroOn, setMetroOn] = useState(false);
   const [bixiOn, setBixiOn] = useState(false);
   const [bixiMissing, setBixiMissing] = useState(false);
+  const [busesOn, setBusesOn] = useState(false);
+  const [busesMissing, setBusesMissing] = useState(false);
+  const [busRoutes, setBusRoutes] = useState<string[]>([]);
+  const [busesNearby, setBusesNearby] = useState<string[]>([]);
   const showMeetups = layer === "all" || layer === "meetups";
   // Kind chips only appear on the Places layer, and only for kinds that have a place.
   const showPlaceKinds = layer === "places";
@@ -171,6 +177,25 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS, places =
     return () => { live = false; };
   }, [bixiOn]);
 
+  // Live buses refresh every 30 s while shown (the API caches for 30 s too).
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    let live = true;
+    const load = () => void setBusesVisible(map, busesOn).then((buses) => {
+      if (!live) return;
+      setBusesMissing(busesOn && !buses.length);
+      setBusesNearby(nearbyRoutes(buses));
+    });
+    load();
+    const timer = busesOn ? window.setInterval(load, 30_000) : undefined;
+    return () => { live = false; window.clearInterval(timer); };
+  }, [busesOn]);
+
+  useEffect(() => {
+    if (mapRef.current) void setPickedRoutes(mapRef.current, busRoutes);
+  }, [busRoutes]);
+
   useEffect(() => {
     const map = mapRef.current;
     if (!map || focusId) return;
@@ -253,8 +278,13 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS, places =
           <span className="text-sm font-semibold text-ink-muted">Getting around:</span>
           <button type="button" aria-pressed={metroOn} onClick={() => setMetroOn((on) => !on)} className={`${chip} ${chipState(metroOn)}`}>Metro</button>
           <button type="button" aria-pressed={bixiOn} onClick={() => setBixiOn((on) => !on)} className={`${chip} ${chipState(bixiOn)}`}>BIXI bikes</button>
+          <button type="button" aria-pressed={busesOn} onClick={() => setBusesOn((on) => !on)} className={`${chip} ${chipState(busesOn)}`}>Live buses</button>
+          {busesMissing && <span role="status" className="text-sm text-ink-muted">Live bus positions aren&rsquo;t available right now.</span>}
           {bixiMissing && <span role="status" className="text-sm text-ink-muted">BIXI availability isn&rsquo;t available right now.</span>}
         </div>
+      )}
+      {!hasGoogleMaps && busesOn && (
+        <BusRouteFilter picked={busRoutes} onChange={setBusRoutes} nearby={busesNearby} />
       )}
       {hasGoogleMaps ? <GoogleOverviewMap pins={googlePins} focusId={focusId} className={CAMPUS_MAP_FRAME} /> : (
         <div ref={ref} aria-label="Map of McGill meetups and landmarks" className={CAMPUS_MAP_FRAME} />

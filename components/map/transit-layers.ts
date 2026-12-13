@@ -3,6 +3,7 @@
 // Layers are re-added after every style swap (light/dark mode), like the McGill buildings.
 import { Popup, type Map as MapLibre, type MapLayerMouseEvent } from "maplibre-gl";
 import type { BixiStation } from "@/lib/transit";
+import { keepTransitOnTop } from "./layer-order";
 
 type Collection = { type: "FeatureCollection"; features: unknown[] };
 type State = { metro?: { lines: Collection; stations: Collection }; bixi?: Collection; bixiAt?: number; metroOn: boolean; bixiOn: boolean };
@@ -82,6 +83,7 @@ function apply(map: MapLibre) {
   show(LAYERS.metroLines, s.metroOn);
   show(LAYERS.metroStations, s.metroOn);
   show(LAYERS.bixi, s.bixiOn);
+  keepTransitOnTop(map);
 }
 
 export async function setMetroVisible(map: MapLibre, on: boolean) {
