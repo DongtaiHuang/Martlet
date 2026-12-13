@@ -2,15 +2,18 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CalendarDays, GraduationCap, LayoutGrid } from "lucide-react";
+import { CalendarDays, GraduationCap, LayoutGrid, List } from "lucide-react";
 import { mentionsAnyCourse } from "@/lib/course-codes";
 import { filterMeetupsByCategory } from "@/lib/meetup-categories";
+import type { FeedLayout } from "@/lib/meetup-calendar";
 import type { MeetupCategory, MeetupSummary } from "@/types/meetup";
 import { categories, categoryValues } from "./categories";
+import { MeetupCalendar } from "./MeetupCalendar";
 import { MeetupCard } from "./MeetupCard";
 import { Pagination, usePagination } from "./Pagination";
 
-export function MeetupFeed({ meetups, viewerId = null, myCourses = [] }: { meetups: MeetupSummary[]; viewerId?: string | null; myCourses?: string[] }) {
+export function MeetupFeed({ meetups, viewerId = null, myCourses = [], layout: initialLayout = "list" }: { meetups: MeetupSummary[]; viewerId?: string | null; myCourses?: string[]; layout?: FeedLayout }) {
+  const [layout, setLayout] = useState<FeedLayout>(initialLayout);
   const [category, setCategory] = useState<MeetupCategory | "all">("all");
   const [onlyMyCourses, setOnlyMyCourses] = useState(true);
   // Study meetups for the student's courses: the meetup's course, or a course code in its title or description (issue #25).
@@ -23,6 +26,19 @@ export function MeetupFeed({ meetups, viewerId = null, myCourses = [] }: { meetu
     setCategory(value);
     resetPage();
   }
+
+  // List or calendar. Kept in the URL (?layout=calendar) without reloading the meetups.
+  function chooseLayout(next: FeedLayout) {
+    setLayout(next);
+    const url = new URL(window.location.href);
+    if (next === "calendar") url.searchParams.set("layout", "calendar");
+    else url.searchParams.delete("layout");
+    window.history.replaceState(null, "", url);
+  }
+  const layouts = [
+    { value: "list" as const, label: "List", icon: List },
+    { value: "calendar" as const, label: "Calendar", icon: CalendarDays },
+  ];
 
   const filters = [
     { value: "all" as const, label: "All", icon: LayoutGrid },
@@ -45,8 +61,20 @@ export function MeetupFeed({ meetups, viewerId = null, myCourses = [] }: { meetu
           My courses only ({myCourses.join(", ")})
         </button>
       )}
-      <p ref={listTop} role="status" className="mb-4 scroll-mt-4 text-sm font-medium text-ink-muted">{visible.length} {visible.length === 1 ? "meetup" : "meetups"}{category === "all" ? "" : ` · ${categories[category].label}`}{courseFilter ? " · my courses" : ""}{pageCount > 1 ? ` · showing ${firstShown}–${lastShown}` : ""}</p>
-      {visible.length > 0 ? (
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <p ref={listTop} role="status" className="scroll-mt-4 text-sm font-medium text-ink-muted">{visible.length} {visible.length === 1 ? "meetup" : "meetups"}{category === "all" ? "" : ` · ${categories[category].label}`}{courseFilter ? " · my courses" : ""}{layout === "list" && pageCount > 1 ? ` · showing ${firstShown}–${lastShown}` : ""}</p>
+        <div role="group" aria-label="Show meetups as" className="inline-flex rounded-xl border border-line bg-surface p-0.5">
+          {layouts.map(({ value, label, icon: Icon }) => (
+            <button key={value} type="button" aria-pressed={layout === value} onClick={() => chooseLayout(value)} className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus ${layout === value ? "bg-brand text-on-brand" : "text-ink-muted hover:text-ink-soft"}`}>
+              <Icon aria-hidden="true" size={16} />
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {visible.length > 0 && layout === "calendar" ? (
+        <MeetupCalendar meetups={visible} viewerId={viewerId} />
+      ) : visible.length > 0 ? (
         <>
           <div className="grid gap-4 md:grid-cols-2">
             {pageItems.map((meetup) => <MeetupCard key={meetup.id} meetup={meetup} viewerId={viewerId} />)}
