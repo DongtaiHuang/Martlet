@@ -21,7 +21,7 @@ import Link from "next/link";
 import { hasGoogleMaps } from "@/lib/google-maps";
 import { GoogleOverviewMap } from "./GoogleOverviewMap";
 import { setBixiVisible, setMetroVisible } from "./transit-layers";
-import { nearbyRoutes, setBusesVisible, setPickedRoutes } from "./bus-layers";
+import { MAX_PICKED, nearbyRoutes, onRoutePicked, setAllRoutesVisible, setBusesVisible, setPickedRoutes } from "./bus-layers";
 import { BusRouteFilter } from "./BusRouteFilter";
 
 const FOCUS_ZOOM = 17;
@@ -71,6 +71,8 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS, places =
   const [busesMissing, setBusesMissing] = useState(false);
   const [busRoutes, setBusRoutes] = useState<string[]>([]);
   const [busesNearby, setBusesNearby] = useState<string[]>([]);
+  const [allPaths, setAllPaths] = useState(false);
+  const [allPathsMissing, setAllPathsMissing] = useState(false);
   const showMeetups = layer === "all" || layer === "meetups";
   // Kind chips only appear on the Places layer, and only for kinds that have a place.
   const showPlaceKinds = layer === "places";
@@ -198,6 +200,15 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS, places =
 
   useEffect(() => {
     const map = mapRef.current;
+    if (!map) return;
+    let live = true;
+    onRoutePicked(map, (route) => setBusRoutes((picked) => (picked.includes(route) || picked.length >= MAX_PICKED ? picked : [...picked, route])));
+    void setAllRoutesVisible(map, allPaths).then((ok) => { if (live) setAllPathsMissing(!ok); });
+    return () => { live = false; };
+  }, [allPaths]);
+
+  useEffect(() => {
+    const map = mapRef.current;
     if (!map || focusId) return;
     const hasPublicMeetup = meetups.some((meetup) => PUBLIC_VENUES.some((venue) =>
       meetup.location_name === venue.name && meetup.latitude === venue.latitude && meetup.longitude === venue.longitude));
@@ -284,7 +295,7 @@ export function CampusMap({ meetups, focusId, landmarks = NO_LANDMARKS, places =
         </div>
       )}
       {!hasGoogleMaps && busesOn && (
-        <BusRouteFilter picked={busRoutes} onChange={setBusRoutes} nearby={busesNearby} />
+        <BusRouteFilter picked={busRoutes} onChange={setBusRoutes} nearby={busesNearby} allPaths={allPaths} onAllPaths={setAllPaths} allMissing={allPathsMissing} />
       )}
       {hasGoogleMaps ? <GoogleOverviewMap pins={googlePins} focusId={focusId} className={CAMPUS_MAP_FRAME} /> : (
         <div ref={ref} aria-label="Map of McGill meetups and landmarks" className={CAMPUS_MAP_FRAME} />
