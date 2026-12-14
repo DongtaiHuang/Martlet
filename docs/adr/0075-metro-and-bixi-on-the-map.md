@@ -1,6 +1,6 @@
 # 0075. Metro and BIXI on the map, nearest metro on meetups and places
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-12
 
 ## Context
