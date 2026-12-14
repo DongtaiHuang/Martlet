@@ -77,7 +77,9 @@ Short records of the significant decisions behind Martlet. Each ADR captures the
 | 0072 | [RÉSO map from a static OpenStreetMap snapshot](0072-reso-map-static-snapshot.md) | Accepted |
 | 0073 | [RÉSO Guess: a daily photo game scored in the database](0073-reso-guess-daily-game.md) | Accepted |
 | 0074 | [Live metro status from the STM API](0074-live-metro-status.md) | Accepted |
-| 0077 | [Montréal events from city open data and Ticketmaster](0077-montreal-events.md) | Proposed |
+| 0075 | [Metro and BIXI on the map, nearest metro on meetups and places](0075-metro-and-bixi-on-the-map.md) | Accepted |
+| 0076 | [Live STM bus positions on the Explore map](0076-live-bus-positions.md) | Accepted |
+| 0077 | [Montréal events from city open data and Ticketmaster](0077-montreal-events.md) | Accepted |
 
 ## Adding a new ADR
 

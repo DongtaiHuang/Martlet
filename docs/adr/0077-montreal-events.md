@@ -1,6 +1,6 @@
 # 0077. Montréal events from city open data and Ticketmaster
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-12
 
 ## Context

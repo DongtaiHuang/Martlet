@@ -16,6 +16,8 @@ In **Project Settings → Environment Variables**, set the required values in **
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key. Required in Production. Keep service-role and secret keys out of the app. |
 | `NEXT_PUBLIC_MAP_STYLE_URL`, `NEXT_PUBLIC_MAP_STYLE_URL_DARK` | Optional MapLibre style overrides. OpenFreeMap defaults to Liberty and Dark, with attribution in the map control. |
 | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `NEXT_PUBLIC_GOOGLE_MAP_ID` | Optional Google browser integration. Use a domain-restricted browser key and an owned Map ID. |
+| `STM_API_KEY` | Optional, server-only STM developer key for live metro status and bus positions (ADR 0074, 0076). Without it those features hide. |
+| `TICKETMASTER_API_KEY` | Optional, server-only Ticketmaster Discovery key for Around Montréal (ADR 0077). Without it only city events show. |
 
 Environment changes need a new deployment because Next.js embeds public settings at build time. Vercel production fails if the Supabase settings are missing or either configured map style uses MapLibre demo tiles.
 
