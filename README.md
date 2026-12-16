@@ -154,6 +154,7 @@ Ask yes/no questions about campus events ("Will Redpath stay open 24/7 during fi
 - **Your feed:** press **Customize** to drag the side widgets into your order, hide the ones you don't use, or hide the photo carousel. Saved on your device.
 - **Your colours:** choose a preset theme, or build your own from three colours (primary, secondary, tertiary). Martlet adjusts shades where needed so text stays readable in light and dark mode.
 - **Campus weather:** current conditions, the next hours and five days for downtown campus, plus the forecast on each upcoming meetup with a tip when it matters ("Very cold: dress warm").
+- **Daily brain set:** four short logic, knowledge, word and chess games a day, with "Done" ticks saved on your device. Guests can use it too.
 - **Campus extras:** trending topics, a daily quote and joke, a searchable student guide, and links to McGill News.
 - **Study rooms:** links to McGill Library group-room booking, its limits, and a study meetup afterwards.
 
