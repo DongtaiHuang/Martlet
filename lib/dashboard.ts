@@ -1,7 +1,7 @@
 // Customisable feed dashboard (issue #46, ADR 0031). Pure functions, safe on server and client.
 // The layout lives in a cookie so the server renders the student's order from the first paint.
 
-export const WIDGETS = ["weather", "trends", "daily", "news", "flight", "montreal"] as const;
+export const WIDGETS = ["weather", "trends", "daily", "news", "flight", "montreal", "brain"] as const;
 export type WidgetId = (typeof WIDGETS)[number];
 
 export const WIDGET_INFO: Record<WidgetId, { label: string; description: string }> = {
@@ -10,6 +10,7 @@ export const WIDGET_INFO: Record<WidgetId, { label: string; description: string 
   daily: { label: "Today at McGill", description: "A daily fact and tip" },
   news: { label: "McGill News", description: "Latest headlines" },
   montreal: { label: "This week in Montréal", description: "Shows, games and workshops near campus" },
+  brain: { label: "Daily brain set", description: "Four short games, new every day" },
   flight: { label: "Martlet Flight", description: "The mini-game and its leaderboard" },
 };
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId } from "react";
-import { BookOpen, CalendarClock, CarFront, ChevronDown, Club, Coins, Ellipsis, Gamepad2, LifeBuoy, Map, MapPinned, MessagesSquare, Newspaper, Palette, Route, Store, Ticket, TrainFront, TrendingUp, UsersRound, type LucideIcon } from "lucide-react";
+import { BookOpen, Brain, CalendarClock, CarFront, ChevronDown, Club, Coins, Ellipsis, Gamepad2, LifeBuoy, Map, MapPinned, MessagesSquare, Newspaper, Palette, Route, Store, Ticket, TrainFront, TrendingUp, UsersRound, type LucideIcon } from "lucide-react";
 import { useMenu } from "./useMenu";
 import { MARTY_TOUR_EVENT } from "@/components/martlet/MartyTour";
 
@@ -23,6 +23,7 @@ const sections: { title: string; items: Item[] }[] = [
     { href: "/play/drift", label: "Martlet Drift", icon: CarFront, tone: "text-sky-600 dark:text-sky-300" },
     { href: "/play/blackjack", label: "Blackjack", icon: Club, tone: "text-emerald-700 dark:text-emerald-300" },
     { href: "/play/reso", label: "RÉSO Guess", icon: TrainFront, tone: "text-fuchsia-700 dark:text-fuchsia-300" },
+    { href: "/brain", label: "Daily brain set", icon: Brain, tone: "text-indigo-700 dark:text-indigo-300" },
   ] },
   { title: "Campus", items: [
     { href: "/places", label: "Places", icon: MapPinned, tone: "text-orange-700 dark:text-orange-300" },
@@ -35,7 +36,7 @@ const sections: { title: string; items: Item[] }[] = [
 ];
 const allItems = sections.flatMap((section) => section.items);
 
-export const MORE_PATHS = ["/groups", "/board", "/marketplace", "/creators", "/markets", "/coin", "/play", "/places", "/reso", "/study-rooms", "/montreal", "/news", "/guide"];
+export const MORE_PATHS = ["/groups", "/board", "/marketplace", "/creators", "/markets", "/coin", "/play", "/brain", "/places", "/reso", "/study-rooms", "/montreal", "/news", "/guide"];
 
 /**
  * "More" in the nav: a button that opens a short menu of the remaining pages.

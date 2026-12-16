@@ -80,6 +80,7 @@ Short records of the significant decisions behind Martlet. Each ADR captures the
 | 0075 | [Metro and BIXI on the map, nearest metro on meetups and places](0075-metro-and-bixi-on-the-map.md) | Accepted |
 | 0076 | [Live STM bus positions on the Explore map](0076-live-bus-positions.md) | Accepted |
 | 0077 | [Montréal events from city open data and Ticketmaster](0077-montreal-events.md) | Accepted |
+| 0078 | [Daily brain set: links to outside games, ticks on the device](0078-daily-brain-set.md) | Proposed |
 
 ## Adding a new ADR
 

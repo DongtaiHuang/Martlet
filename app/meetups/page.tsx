@@ -17,6 +17,7 @@ import { MontrealWidget } from "@/components/events/MontrealWidget";
 import { FlightLeaderboard } from "@/components/game/FlightLeaderboard";
 import { MartletFlightLoader } from "@/components/game/MartletFlightLoader";
 import { MartletNav } from "@/components/layout/MartletNav";
+import { BrainWidget } from "@/components/brain/BrainWidget";
 import { DashboardWidgets } from "@/components/feed/DashboardWidgets";
 import { DASHBOARD_COOKIE, parseLayout, visibleWidgets, type WidgetId } from "@/lib/dashboard";
 import { WeatherWidget, WeatherWidgetLoading } from "@/components/weather/WeatherWidget";
@@ -151,6 +152,7 @@ export default async function MeetupsPage({
     daily: () => <DailyCard />,
     news: () => <Suspense fallback={null}><NewsPreview /></Suspense>,
     montreal: () => <Suspense fallback={null}><MontrealWidget /></Suspense>,
+    brain: () => <BrainWidget />,
     flight: () => (
       <section aria-labelledby="flight-heading" className="rounded-2xl border border-line bg-surface p-4 shadow-sm">
         <div className="mb-3 flex items-baseline justify-between gap-3">
