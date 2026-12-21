@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type DragEvent, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, Check, ChevronDown, GripVertical, RotateCcw, SlidersHorizontal } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, GripVertical, RotateCcw, SlidersHorizontal } from "lucide-react";
 import {
   DASHBOARD_COOKIE, DEFAULT_LAYOUT, moveWidget, serializeLayout, toggleWidget, visibleWidgets, WIDGET_INFO,
   type DashboardLayout, type WidgetId,
@@ -23,7 +23,7 @@ function persistLayout(layout: DashboardLayout) {
  * it from the first paint. Widgets that were hidden aren't rendered on the server, so showing one
  * again (or toggling the carousel) refreshes the page to fetch it.
  */
-export function DashboardWidgets({ initial, slots }: { initial: DashboardLayout; slots: Partial<Record<WidgetId, ReactNode>> }) {
+export function DashboardWidgets({ initial, slots, children }: { children: ReactNode; initial: DashboardLayout; slots: Partial<Record<WidgetId, ReactNode>> }) {
   const router = useRouter();
   const [layout, setLayout] = useState(initial);
   const [editing, setEditing] = useState(false);
@@ -56,74 +56,77 @@ export function DashboardWidgets({ initial, slots }: { initial: DashboardLayout;
   const visible = visibleWidgets(layout).filter((id) => slots[id]);
   const btn = "inline-flex size-9 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-focus";
 
+  function widget(id: WidgetId) {
+    return (
+      <div
+        key={id} {...dragProps(id)}
+        className={`min-w-0 [&>*]:mt-0! ${MOBILE_HIDDEN.has(id) && !editing ? "hidden lg:block" : ""} ${editing ? "cursor-grab rounded-2xl outline-2 outline-offset-4 outline-dashed outline-brand-line [&>*]:pointer-events-none" : ""} ${dragging === id ? "opacity-50" : ""}`}
+      >
+        {slots[id]}
+      </div>
+    );
+  }
+
+  // Keep the first two visible widgets beside the feed, then continue in saved order across the page.
   return (
-    <div>
-      <div className="mb-3 flex min-h-13 items-center justify-between">
-        <h2 className="text-lg font-bold tracking-tight">On campus</h2>
-        <button
-          type="button" aria-expanded={editing} aria-controls="dashboard-editor" onClick={() => setEditing((v) => !v)}
-          className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-line-strong bg-surface px-3 text-sm font-semibold text-ink-soft hover:border-brand focus-visible:outline-2 focus-visible:outline-focus"
-        >
-          {editing ? <Check aria-hidden="true" size={16} /> : <SlidersHorizontal aria-hidden="true" size={16} />}
-          {editing ? "Done" : "Customize"}
-        </button>
-      </div>
-
-      {editing && (
-        <div id="dashboard-editor" className="mb-6 rounded-2xl border border-brand-line bg-brand-soft p-4">
-          <h2 className="text-sm font-bold text-ink">Customize your feed</h2>
-          <p className="mt-0.5 text-xs text-ink-muted">Drag widgets, or use the arrows. Saved on this device.</p>
-          <label className="mt-3 flex min-h-11 items-center gap-2.5 rounded-xl bg-surface px-3 text-sm font-semibold text-ink-soft">
-            <input type="checkbox" checked={layout.hero} onChange={() => save({ ...layout, hero: !layout.hero }, layout.hero ? "Photo carousel hidden." : "Photo carousel shown.")} className="size-4 accent-[var(--m-brand)]" />
-            Photo carousel (guests and first visit)
-          </label>
-          <ul aria-label="Widgets" className="mt-2 space-y-1.5">
-            {layout.order.map((id, index) => {
-              const shown = !layout.hidden.includes(id);
-              return (
-                <li key={id} {...dragProps(id)} className={`flex items-center gap-2 rounded-xl bg-surface p-1.5 pl-2 ${dragging === id ? "opacity-50" : ""} ${editing ? "cursor-grab" : ""}`}>
-                  <GripVertical aria-hidden="true" size={16} className="shrink-0 text-ink-subtle" />
-                  <label className="flex min-w-0 flex-1 items-center gap-2.5">
-                    <input type="checkbox" checked={shown} onChange={() => save(toggleWidget(layout, id), `${WIDGET_INFO[id].label} ${shown ? "hidden" : "shown"}.`)} className="size-4 shrink-0 accent-[var(--m-brand)]" />
-                    <span className="min-w-0 flex-1">
-                      <span className={`block text-sm font-semibold ${shown ? "text-ink" : "text-ink-muted line-through"}`}>{WIDGET_INFO[id].label}</span>
-                      <span className="line-clamp-1 text-xs text-ink-muted">{WIDGET_INFO[id].description}</span>
-                    </span>
-                  </label>
-                  <button type="button" className={btn} disabled={index === 0} onClick={() => move(id, index - 1)} aria-label={`Move ${WIDGET_INFO[id].label} up`}><ArrowUp aria-hidden="true" size={16} /></button>
-                  <button type="button" className={btn} disabled={index === layout.order.length - 1} onClick={() => move(id, index + 1)} aria-label={`Move ${WIDGET_INFO[id].label} down`}><ArrowDown aria-hidden="true" size={16} /></button>
-                </li>
-              );
-            })}
-          </ul>
-          <button type="button" onClick={() => save({ ...DEFAULT_LAYOUT, order: [...DEFAULT_LAYOUT.order] }, "Layout reset.")} className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3 text-sm font-semibold text-ink-soft hover:border-brand focus-visible:outline-2 focus-visible:outline-focus">
-            <RotateCcw aria-hidden="true" size={15} /> Reset layout
-          </button>
-        </div>
-      )}
-
-      <div className={editing ? "space-y-6" : "space-y-2"}>
-        {visible.map((id, index) => editing ? (
-          <div
-            key={id} {...dragProps(id)}
-            className={`cursor-grab rounded-2xl outline-2 outline-offset-4 outline-dashed outline-brand-line [&>*]:mt-0! [&>*]:pointer-events-none ${dragging === id ? "opacity-50" : ""}`}
-          >
-            {slots[id]}
+    <div className="mt-6">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        {children}
+        <aside aria-label="Campus widgets" className="min-w-0">
+          <div className="mb-3 flex min-h-13 items-center justify-between">
+            <h2 className="text-lg font-bold tracking-tight">On campus</h2>
+            <button
+              type="button" aria-expanded={editing} aria-controls="dashboard-editor" onClick={() => setEditing((v) => !v)}
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-line-strong bg-surface px-3 text-sm font-semibold text-ink-soft hover:border-brand focus-visible:outline-2 focus-visible:outline-focus"
+            >
+              {editing ? <Check aria-hidden="true" size={16} /> : <SlidersHorizontal aria-hidden="true" size={16} />}
+              {editing ? "Done" : "Customize"}
+            </button>
           </div>
-        ) : (
-          <details
-            key={id} name="campus-widgets" open={index === 0}
-            className={`group rounded-2xl border border-line bg-surface open:border-brand-line ${MOBILE_HIDDEN.has(id) ? "hidden lg:block" : ""}`}
-          >
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-4 text-sm font-semibold hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus group-open:text-brand-ink">
-              {WIDGET_INFO[id].label}
-              <ChevronDown size={16} aria-hidden="true" className="shrink-0 group-open:rotate-180" />
-            </summary>
-            <div className="[&>*]:mt-0! [&>*]:border-0 [&>*]:shadow-none">{slots[id]}</div>
-          </details>
-        ))}
-        {visible.length === 0 && <p className="text-sm text-ink-muted">All widgets are hidden. Use Customize to bring them back.</p>}
+
+          {editing && (
+            <div id="dashboard-editor" className="mb-6 rounded-2xl border border-brand-line bg-brand-soft p-4">
+              <h2 className="text-sm font-bold text-ink">Customize your feed</h2>
+              <p className="mt-0.5 text-xs text-ink-muted">Drag widgets, or use the arrows. Saved on this device.</p>
+              <label className="mt-3 flex min-h-11 items-center gap-2.5 rounded-xl bg-surface px-3 text-sm font-semibold text-ink-soft">
+                <input type="checkbox" checked={layout.hero} onChange={() => save({ ...layout, hero: !layout.hero }, layout.hero ? "Photo carousel hidden." : "Photo carousel shown.")} className="size-4 accent-[var(--m-brand)]" />
+                Photo carousel (guests and first visit)
+              </label>
+              <ul aria-label="Widgets" className="mt-2 space-y-1.5">
+                {layout.order.map((id, index) => {
+                  const shown = !layout.hidden.includes(id);
+                  return (
+                    <li key={id} {...dragProps(id)} className={`flex items-center gap-2 rounded-xl bg-surface p-1.5 pl-2 ${dragging === id ? "opacity-50" : ""} ${editing ? "cursor-grab" : ""}`}>
+                      <GripVertical aria-hidden="true" size={16} className="shrink-0 text-ink-subtle" />
+                      <label className="flex min-w-0 flex-1 items-center gap-2.5">
+                        <input type="checkbox" checked={shown} onChange={() => save(toggleWidget(layout, id), `${WIDGET_INFO[id].label} ${shown ? "hidden" : "shown"}.`)} className="size-4 shrink-0 accent-[var(--m-brand)]" />
+                        <span className="min-w-0 flex-1">
+                          <span className={`block text-sm font-semibold ${shown ? "text-ink" : "text-ink-muted line-through"}`}>{WIDGET_INFO[id].label}</span>
+                          <span className="line-clamp-1 text-xs text-ink-muted">{WIDGET_INFO[id].description}</span>
+                        </span>
+                      </label>
+                      <button type="button" className={btn} disabled={index === 0} onClick={() => move(id, index - 1)} aria-label={`Move ${WIDGET_INFO[id].label} up`}><ArrowUp aria-hidden="true" size={16} /></button>
+                      <button type="button" className={btn} disabled={index === layout.order.length - 1} onClick={() => move(id, index + 1)} aria-label={`Move ${WIDGET_INFO[id].label} down`}><ArrowDown aria-hidden="true" size={16} /></button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <button type="button" onClick={() => save({ ...DEFAULT_LAYOUT, order: [...DEFAULT_LAYOUT.order] }, "Layout reset.")} className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3 text-sm font-semibold text-ink-soft hover:border-brand focus-visible:outline-2 focus-visible:outline-focus">
+                <RotateCcw aria-hidden="true" size={15} /> Reset layout
+              </button>
+            </div>
+          )}
+          <div className="space-y-5">
+            {visible.slice(0, 2).map(widget)}
+            {visible.length === 0 && <p className="text-sm text-ink-muted">All widgets are hidden. Use Customize to bring them back.</p>}
+          </div>
+        </aside>
       </div>
+      {visible.length > 2 && (
+        <section aria-label="More campus widgets" className="mt-6 gap-5 sm:columns-2 lg:columns-3 [&>*]:mb-5 [&>*]:break-inside-avoid">
+          {visible.slice(2).map(widget)}
+        </section>
+      )}
       <p role="status" className="sr-only">{message}</p>
     </div>
   );
