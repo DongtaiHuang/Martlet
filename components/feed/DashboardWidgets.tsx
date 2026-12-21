@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type DragEvent, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, Check, GripVertical, RotateCcw, SlidersHorizontal } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ChevronDown, GripVertical, RotateCcw, SlidersHorizontal } from "lucide-react";
 import {
   DASHBOARD_COOKIE, DEFAULT_LAYOUT, moveWidget, serializeLayout, toggleWidget, visibleWidgets, WIDGET_INFO,
   type DashboardLayout, type WidgetId,
@@ -53,12 +53,13 @@ export function DashboardWidgets({ initial, slots }: { initial: DashboardLayout;
     onDragEnd: () => setDragging(null),
   } : {};
 
-  const visible = visibleWidgets(layout);
+  const visible = visibleWidgets(layout).filter((id) => slots[id]);
   const btn = "inline-flex size-9 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-focus";
 
   return (
     <div>
-      <div className="mb-3 flex justify-end">
+      <div className="mb-3 flex min-h-13 items-center justify-between">
+        <h2 className="text-lg font-bold tracking-tight">On campus</h2>
         <button
           type="button" aria-expanded={editing} aria-controls="dashboard-editor" onClick={() => setEditing((v) => !v)}
           className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-line-strong bg-surface px-3 text-sm font-semibold text-ink-soft hover:border-brand focus-visible:outline-2 focus-visible:outline-focus"
@@ -101,16 +102,26 @@ export function DashboardWidgets({ initial, slots }: { initial: DashboardLayout;
         </div>
       )}
 
-      <div className="space-y-6">
-        {visible.map((id) => slots[id] ? (
-          // While customizing, widgets can be dragged directly; their own links and buttons are paused.
+      <div className={editing ? "space-y-6" : "space-y-2"}>
+        {visible.map((id, index) => editing ? (
           <div
             key={id} {...dragProps(id)}
-            className={`[&>*]:mt-0! ${MOBILE_HIDDEN.has(id) && !editing ? "hidden lg:block" : ""} ${editing ? "cursor-grab rounded-2xl outline-2 outline-offset-4 outline-dashed outline-brand-line [&>*]:pointer-events-none" : ""} ${dragging === id ? "opacity-50" : ""}`}
+            className={`cursor-grab rounded-2xl outline-2 outline-offset-4 outline-dashed outline-brand-line [&>*]:mt-0! [&>*]:pointer-events-none ${dragging === id ? "opacity-50" : ""}`}
           >
             {slots[id]}
           </div>
-        ) : null)}
+        ) : (
+          <details
+            key={id} name="campus-widgets" open={index === 0}
+            className={`group rounded-2xl border border-line bg-surface open:border-brand-line ${MOBILE_HIDDEN.has(id) ? "hidden lg:block" : ""}`}
+          >
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-4 text-sm font-semibold hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus group-open:text-brand-ink">
+              {WIDGET_INFO[id].label}
+              <ChevronDown size={16} aria-hidden="true" className="shrink-0 group-open:rotate-180" />
+            </summary>
+            <div className="[&>*]:mt-0! [&>*]:border-0 [&>*]:shadow-none">{slots[id]}</div>
+          </details>
+        ))}
         {visible.length === 0 && <p className="text-sm text-ink-muted">All widgets are hidden. Use Customize to bring them back.</p>}
       </div>
       <p role="status" className="sr-only">{message}</p>

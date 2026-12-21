@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId } from "react";
-import { BookOpen, Brain, CalendarClock, CarFront, ChevronDown, Club, Coins, Ellipsis, Gamepad2, LifeBuoy, Map, MapPinned, MessagesSquare, Newspaper, Palette, Route, Store, Ticket, TrainFront, TrendingUp, UsersRound, type LucideIcon } from "lucide-react";
+import { BookOpen, Link2, Brain, CalendarClock, CarFront, ChevronDown, Club, Coins, Ellipsis, Gamepad2, LifeBuoy, Map, MapPinned, MessagesSquare, Newspaper, Palette, Route, Store, Ticket, TrainFront, TrendingUp, UsersRound, type LucideIcon } from "lucide-react";
 import { useMenu } from "./useMenu";
 import { MARTY_TOUR_EVENT } from "@/components/martlet/MartyTour";
 
@@ -26,6 +26,7 @@ const sections: { title: string; items: Item[] }[] = [
     { href: "/brain", label: "Daily brain set", icon: Brain, tone: "text-indigo-700 dark:text-indigo-300" },
   ] },
   { title: "Campus", items: [
+    { href: "/guide/links", label: "McGill links", icon: Link2, tone: "text-brand-ink" },
     { href: "/places", label: "Places", icon: MapPinned, tone: "text-orange-700 dark:text-orange-300" },
     { href: "/reso", label: "RÉSO map", icon: Route, tone: "text-fuchsia-700 dark:text-fuchsia-300" },
     { href: "/study-rooms", label: "Study rooms", icon: CalendarClock, tone: "text-indigo-700 dark:text-indigo-300" },

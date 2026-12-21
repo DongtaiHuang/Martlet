@@ -174,7 +174,7 @@ export default async function MeetupsPage({
         <GettingStarted signedIn={Boolean(viewer)} />
         <Suspense fallback={null}><TodayStrip /></Suspense>
         <Suspense fallback={null}><MetroAlertCard /></Suspense>
-        <div className={`mt-6 gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_340px]`}>
+        <div className="mt-6 gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] xl:gap-8">
           <section aria-labelledby="feed-heading">
             <h2 id="feed-heading" className="sr-only">{view === "past" ? "Past meetups" : "Upcoming meetups"}</h2>
             <FeedViewToggle view={view} />
@@ -183,7 +183,7 @@ export default async function MeetupsPage({
               {view === "past" ? <PastMeetups /> : <UpcomingMeetups layout={feedLayout(params.layout)} />}
             </Suspense>
           </section>
-          <aside aria-label="Campus widgets" className="mt-10 lg:mt-0">
+          <aside aria-label="Campus widgets" className="mt-8 min-w-0 lg:mt-0">
             <DashboardWidgets initial={layout} slots={slots} />
           </aside>
         </div>
