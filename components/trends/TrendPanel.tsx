@@ -111,7 +111,7 @@ export async function TrendPanel({ view, activeType }: { view: FeedView; activeT
               Nothing here yet{activeType ? ` in ${TYPE_META[activeType].label.toLowerCase()}` : ""}. Be the first to share something.
             </p>
           ) : (
-            <ol className="mt-3 space-y-2">
+            <ol aria-label="Ranked trends" tabIndex={0} className="mt-3 space-y-2 rounded-xl focus-visible:outline-2 focus-visible:outline-focus lg:max-h-80 lg:overflow-y-auto lg:pr-1">
               {entries.map((entry, index) => {
                 const meta = TYPE_META[entry.type];
                 const Icon = meta.icon;

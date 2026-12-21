@@ -1,3 +1,4 @@
+import { UsefulLinks } from "@/components/guide/UsefulLinks";
 import type { Metadata } from "next";
 import { MartletNav } from "@/components/layout/MartletNav";
 import { GuideBrowser } from "@/components/guide/GuideBrowser";
@@ -13,6 +14,10 @@ export default function GuidePage() {
         <p className="mt-2 text-ink-muted">
           Step-by-step how-tos and quick tips for life at McGill. For dates, fees and rules, the linked official page always wins.
         </p>
+        <section id="useful-links" aria-labelledby="useful-links-heading" className="mt-6 scroll-mt-24">
+          <h2 id="useful-links-heading" className="text-xl font-bold">Useful McGill links</h2>
+          <UsefulLinks />
+        </section>
         <GuideBrowser />
       </main>
     </div>

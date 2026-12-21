@@ -49,11 +49,7 @@ export function MartletFooter() {
             Meet over coffee, find a study group, and get to know the people and places that make up campus.
           </p>
           <Link href="/meetups#trend-heading" className={linkStyle}>Community Trends</Link>
-          <div>
-            <a href="https://www.mcgill.ca/" className={linkStyle}>
-              McGill University <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
-          </div>
+          <div><Link href="/guide#useful-links" className={linkStyle}>Useful McGill links</Link></div>
         </section>
       </div>
       <div className="border-t border-neutral-800 bg-[#090909]">
