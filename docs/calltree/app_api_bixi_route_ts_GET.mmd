@@ -1,0 +1,9 @@
+flowchart LR
+  subgraph g0["app/api/bixi/route.ts"]
+    n0["GET<br/><small>app/api/bixi/route.ts:9</small>"]
+  end
+  subgraph g1["lib/transit.ts"]
+    n1["parseBixi<br/><small>lib/transit.ts:65</small>"]
+  end
+  n0 --> n1
+  classDef faint fill:#eee,stroke:#bbb,color:#777

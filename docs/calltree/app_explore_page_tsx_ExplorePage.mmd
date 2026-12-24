@@ -1,0 +1,321 @@
+flowchart LR
+  subgraph g0["app/explore/page.tsx"]
+    n0["ExplorePage<br/><small>app/explore/page.tsx:11</small>"]
+  end
+  subgraph g1["components/layout/MartletNav.tsx"]
+    n1["MartletNav<br/><small>components/layout/MartletNav.tsx:16</small>"]
+  end
+  subgraph g2["components/map/CampusMap.tsx"]
+    n2["CampusMap<br/><small>components/map/CampusMap.tsx:51</small>"]
+    n15["CampusMap.chipState<br/><small>components/map/CampusMap.tsx:232</small>"]
+    n16["CampusMap.load<br/><small>components/map/CampusMap.tsx:187</small>"]
+    n17["popupContent<br/><small>components/map/CampusMap.tsx:29</small>"]
+  end
+  subgraph g3["lib/landmarks.ts"]
+    n3["listLandmarks<br/><small>lib/landmarks.ts:96</small>"]
+    n35["currentUserId<br/><small>lib/landmarks.ts:58</small>"]
+    n36["unlockCounts<br/><small>lib/landmarks.ts:63</small>"]
+  end
+  subgraph g4["lib/meetups.ts"]
+    n4["listMeetups<br/><small>lib/meetups.ts:123</small>"]
+    n39["currentUserId<br/><small>lib/meetups.ts:72</small>"]
+    n40["guestMeetups<br/><small>lib/meetups.ts:115</small>"]
+    n41["toSummary<br/><small>lib/meetups.ts:98</small>"]
+    n42["userReactions<br/><small>lib/meetups.ts:78</small>"]
+  end
+  subgraph g5["lib/places.ts"]
+    n5["listPlaces<br/><small>lib/places.ts:42</small>"]
+    n45["client<br/><small>lib/places.ts:35</small>"]
+  end
+  subgraph g6["components/auth/AuthStatus.tsx"]
+    n6["AuthStatus<br/><small>components/auth/AuthStatus.tsx:10</small>"]
+  end
+  subgraph g7["components/layout/AccountMenu.tsx"]
+    n7["AccountMenu<br/><small>components/layout/AccountMenu.tsx:28</small>"]
+    n48["AccountMenu.here<br/><small>components/layout/AccountMenu.tsx:48</small>"]
+  end
+  subgraph g8["components/layout/MartletNavLinks.tsx"]
+    n8["MartletNavLinks<br/><small>components/layout/MartletNavLinks.tsx:18</small>"]
+    n51["MartletNavLinks.current<br/><small>components/layout/MartletNavLinks.tsx:23</small>"]
+    n52["MartletNavLinks.tone<br/><small>components/layout/MartletNavLinks.tsx:24</small>"]
+  end
+  subgraph g9["components/layout/ThemeSwitch.tsx"]
+    n9["ThemeSwitch<br/><small>components/layout/ThemeSwitch.tsx:15</small>"]
+  end
+  subgraph g10["components/notifications/NotificationBell.tsx"]
+    n10["NotificationBell<br/><small>components/notifications/NotificationBell.tsx:12</small>"]
+  end
+  subgraph g11["lib/board.ts"]
+    n11["isModerator<br/><small>lib/board.ts:163</small>"]
+    n60["session<br/><small>lib/board.ts:37</small>"]
+  end
+  subgraph g12["lib/supabase/auth.ts"]
+    n12["getCurrentUser<br/><small>lib/supabase/auth.ts:21</small>"]
+  end
+  subgraph g13["lib/supabase/env.ts"]
+    n13["getDataMode<br/><small>lib/supabase/env.ts:16</small>"]
+    n61["getSupabaseConfig<br/><small>lib/supabase/env.ts:1</small>"]
+  end
+  subgraph g14["components/map/BusRouteFilter.tsx"]
+    n14["BusRouteFilter<br/><small>components/map/BusRouteFilter.tsx:8</small>"]
+    n62["BusRouteFilter.add<br/><small>components/map/BusRouteFilter.tsx:19</small>"]
+  end
+  subgraph g15["components/map/GoogleOverviewMap.tsx"]
+    n18["GoogleOverviewMap<br/><small>components/map/GoogleOverviewMap.tsx:15</small>"]
+    n68["GoogleOverviewMap.open<br/><small>components/map/GoogleOverviewMap.tsx:55</small>"]
+  end
+  subgraph g16["components/map/bus-layers.ts"]
+    n19["onRoutePicked<br/><small>components/map/bus-layers.ts:289</small>"]
+    n20["setAllRoutesVisible<br/><small>components/map/bus-layers.ts:272</small>"]
+    n21["setPickedRoutes<br/><small>components/map/bus-layers.ts:253</small>"]
+    n63["loadRouteIndex<br/><small>components/map/bus-layers.ts:295</small>"]
+    n64["routeColour<br/><small>components/map/bus-layers.ts:36</small>"]
+    n65["nearbyRoutes<br/><small>components/map/bus-layers.ts:264</small>"]
+    n66["setBusesVisible<br/><small>components/map/bus-layers.ts:241</small>"]
+    n70["stateOf<br/><small>components/map/bus-layers.ts:41</small>"]
+    n71["apply<br/><small>components/map/bus-layers.ts:161</small>"]
+  end
+  subgraph g17["components/map/landmark-markers.ts"]
+    n22["landmarkMarker<br/><small>components/map/landmark-markers.ts:12</small>"]
+    n23["landmarkPopupContent<br/><small>components/map/landmark-markers.ts:28</small>"]
+  end
+  subgraph g18["components/map/map-achievements.ts"]
+    n24["openedLandmark<br/><small>components/map/map-achievements.ts:18</small>"]
+    n25["watchMapAngle<br/><small>components/map/map-achievements.ts:28</small>"]
+    n78["metresFromCampus<br/><small>components/map/map-achievements.ts:10</small>"]
+  end
+  subgraph g19["components/map/map-config.ts"]
+    n26["createCampusMap<br/><small>components/map/map-config.ts:23</small>"]
+  end
+  subgraph g20["components/map/map-mode.ts"]
+    n27["useMapColorMode<br/><small>components/map/map-mode.ts:23</small>"]
+    n79["initialMapStyle<br/><small>components/map/map-mode.ts:14</small>"]
+  end
+  subgraph g21["components/map/pixel-markers.ts"]
+    n28["meetupMarker<br/><small>components/map/pixel-markers.ts:32</small>"]
+    n29["placeMarker<br/><small>components/map/pixel-markers.ts:24</small>"]
+    n30["placePopupContent<br/><small>components/map/pixel-markers.ts:37</small>"]
+  end
+  subgraph g22["components/map/transit-layers.ts"]
+    n31["setBixiVisible<br/><small>components/map/transit-layers.ts:97</small>"]
+    n32["setMetroVisible<br/><small>components/map/transit-layers.ts:89</small>"]
+  end
+  subgraph g23["lib/meetup-categories.ts"]
+    n33["filterMeetupsByCategory<br/><small>lib/meetup-categories.ts:13</small>"]
+  end
+  subgraph g24["lib/meetup-location.ts"]
+    n34["hasMeetupCoordinates<br/><small>lib/meetup-location.ts:11</small>"]
+  end
+  subgraph g25["lib/mock-landmarks.ts"]
+    n37["getMockLandmarks<br/><small>lib/mock-landmarks.ts:7</small>"]
+  end
+  subgraph g26["lib/supabase/server.ts"]
+    n38["createClient<br/><small>lib/supabase/server.ts:5</small>"]
+  end
+  subgraph g27["lib/mock-meetups.ts"]
+    n43["getMockMeetups<br/><small>lib/mock-meetups.ts:38</small>"]
+  end
+  subgraph g28["lib/place-kinds.ts"]
+    n44["isPlaceKind<br/><small>lib/place-kinds.ts:14</small>"]
+  end
+  subgraph g29["components/auth/SignOutButton.tsx"]
+    n46["SignOutButton<br/><small>components/auth/SignOutButton.tsx:4</small>"]
+  end
+  subgraph g30["components/achievements/useEarned.ts"]
+    n47["useEarned<br/><small>components/achievements/useEarned.ts:21</small>"]
+  end
+  subgraph g31["components/layout/useMenu.ts"]
+    n49["useMenu<br/><small>components/layout/useMenu.ts:10</small>"]
+  end
+  subgraph g32["lib/useColorMode.ts"]
+    n50["useModePreference<br/><small>lib/useColorMode.ts:79</small>"]
+    n54["useColorMode<br/><small>lib/useColorMode.ts:74</small>"]
+    n55["useCustomTheme<br/><small>lib/useColorMode.ts:108</small>"]
+    n56["useThemePreference<br/><small>lib/useColorMode.ts:91</small>"]
+  end
+  subgraph g33["components/layout/MoreNavItem.tsx"]
+    n53["MoreNavItem<br/><small>components/layout/MoreNavItem.tsx:47</small>"]
+  end
+  subgraph g34["components/meetups/PhotoPurge.tsx"]
+    n57["PhotoPurge<br/><small>components/meetups/PhotoPurge.tsx:16</small>"]
+  end
+  subgraph g35["lib/notifications.ts"]
+    n58["countUnreadNotifications<br/><small>lib/notifications.ts:70</small>"]
+    n59["materializeReminders<br/><small>lib/notifications.ts:107</small>"]
+  end
+  subgraph g36["components/map/popup-content.ts"]
+    n67["buildPopup<br/><small>components/map/popup-content.ts:24</small>"]
+  end
+  subgraph g37["lib/google-maps.ts"]
+    n69["loadGoogleLibrary<br/><small>lib/google-maps.ts:11</small>"]
+  end
+  subgraph g38["components/map/landmark-tower.ts"]
+    n72["towerCells<br/><small>components/map/landmark-tower.ts:128</small>"]
+    n73["towerSvg<br/><small>components/map/landmark-tower.ts:137</small>"]
+    n74["towerTier<br/><small>components/map/landmark-tower.ts:17</small>"]
+  end
+  subgraph g39["components/achievements/earn.ts"]
+    n75["earn<br/><small>components/achievements/earn.ts:45</small>"]
+    n76["readStore<br/><small>components/achievements/earn.ts:11</small>"]
+    n77["writeStore<br/><small>components/achievements/earn.ts:19</small>"]
+  end
+  n0 --> n1
+  n0 --> n2
+  n0 --> n3
+  n0 --> n4
+  n0 --> n5
+  n1 --> n6
+  n1 --> n7
+  n1 --> n8
+  n1 --> n9
+  n1 --> n10
+  n1 --> n11
+  n1 --> n12
+  n1 --> n13
+  n2 --> n14
+  n2 --> n15
+  n2 --> n16
+  n2 --> n17
+  n2 --> n18
+  n2 --> n19
+  n2 --> n20
+  n2 --> n21
+  n2 --> n22
+  n2 --> n23
+  n2 --> n24
+  n2 --> n25
+  n2 --> n26
+  n2 --> n27
+  n2 --> n28
+  n2 --> n29
+  n2 --> n30
+  n2 --> n31
+  n2 --> n32
+  n2 --> n33
+  n2 --> n34
+  n3 --> n35
+  n3 --> n36
+  n3 --> n37
+  n3 --> n13
+  n3 --> n38
+  n4 --> n39
+  n4 --> n40
+  n4 --> n41
+  n4 --> n42
+  n4 --> n43
+  n4 --> n13
+  n4 --> n38
+  n5 --> n44
+  n5 --> n45
+  n5 --> n13
+  n6 --> n46
+  n6 --> n13
+  n7 --> n47
+  n7 --> n48
+  n7 --> n49
+  n7 --> n50
+  n8 --> n51
+  n8 --> n52
+  n8 --> n53
+  n9 --> n54
+  n9 --> n55
+  n9 --> n50
+  n9 --> n56
+  n10 --> n57
+  n10 --> n58
+  n10 --> n59
+  n10 --> n13
+  n11 --> n60
+  n12 --> n61
+  n12 --> n38
+  n13 --> n61
+  n14 --> n62
+  n14 --> n63
+  n14 --> n64
+  n16 --> n65
+  n16 --> n66
+  n17 --> n67
+  n18 --> n68
+  n18 --> n69
+  n19 --> n70
+  n20 --> n71
+  n20 --> n70
+  n21 --> n71
+  n21 --> n70
+  n22 --> n72
+  n22 --> n73
+  n22 --> n74
+  n23 --> n67
+  n24 --> n75
+  n24 --> n76
+  n24 --> n77
+  n24 --> n78
+  n26 --> n79
+  n27 --> n54
+  n30 --> n67
+  n38 --> n61
+  n40 --> n41
+  n45 --> n38
+  n50 --> n75
+  n53 --> n49
+  n56 --> n75
+  n58 --> n13
+  n59 --> n13
+  n60 --> n13
+  n60 --> n38
+  n66 --> n71
+  n66 --> n70
+  n70 --> n71
+  n71 --> n71
+  n71 --> n64
+  n75 --> n76
+  n75 --> n77
+  t0["+2 more"]:::faint
+  n26 -.- t0
+  t1["+1 more"]:::faint
+  n27 -.- t1
+  t2["+2 more"]:::faint
+  n28 -.- t2
+  t3["+2 more"]:::faint
+  n29 -.- t3
+  t4["+2 more"]:::faint
+  n31 -.- t4
+  t5["+3 more"]:::faint
+  n32 -.- t5
+  t6["+2 more"]:::faint
+  n41 -.- t6
+  t7["+1 more"]:::faint
+  n43 -.- t7
+  t8["+1 more"]:::faint
+  n47 -.- t8
+  t9["+2 more"]:::faint
+  n50 -.- t9
+  t10["+1 more"]:::faint
+  n53 -.- t10
+  t11["+4 more"]:::faint
+  n55 -.- t11
+  t12["+1 more"]:::faint
+  n56 -.- t12
+  t13["+4 more"]:::faint
+  n57 -.- t13
+  t14["+2 more"]:::faint
+  n58 -.- t14
+  t15["+2 more"]:::faint
+  n59 -.- t15
+  t16["+1 more"]:::faint
+  n65 -.- t16
+  t17["+3 more"]:::faint
+  n67 -.- t17
+  t18["+3 more"]:::faint
+  n70 -.- t18
+  t19["+4 more"]:::faint
+  n71 -.- t19
+  t20["+1 more"]:::faint
+  n72 -.- t20
+  t21["+1 more"]:::faint
+  n73 -.- t21
+  t22["+3 more"]:::faint
+  n75 -.- t22
+  t23["+2 more"]:::faint
+  n79 -.- t23
+  classDef faint fill:#eee,stroke:#bbb,color:#777

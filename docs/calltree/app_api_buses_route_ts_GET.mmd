@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph g0["app/api/buses/route.ts"]
+    n0["GET<br/><small>app/api/buses/route.ts:7</small>"]
+  end
+  subgraph g1["lib/stm-buses.ts"]
+    n1["parseBusFeed<br/><small>lib/stm-buses.ts:69</small>"]
+    n2["bytes<br/><small>lib/stm-buses.ts:48</small>"]
+    n3["fields<br/><small>lib/stm-buses.ts:17</small>"]
+    n4["inMontreal<br/><small>lib/stm-buses.ts:12</small>"]
+    n5["round<br/><small>lib/stm-buses.ts:93</small>"]
+    n6["text<br/><small>lib/stm-buses.ts:47</small>"]
+    n7["vehiclePosition<br/><small>lib/stm-buses.ts:50</small>"]
+    n8["fields.varint<br/><small>lib/stm-buses.ts:19</small>"]
+  end
+  n0 --> n1
+  n1 --> n2
+  n1 --> n3
+  n1 --> n4
+  n1 --> n5
+  n1 --> n6
+  n1 --> n7
+  n3 --> n8
+  n7 --> n2
+  n7 --> n3
+  n7 --> n6
+  classDef faint fill:#eee,stroke:#bbb,color:#777

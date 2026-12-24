@@ -1,0 +1,280 @@
+flowchart LR
+  subgraph g0["app/creators/[id]/page.tsx"]
+    n0["CreatorPage<br/><small>app/creators/[id]/page.tsx:22</small>"]
+    n1["montrealToday<br/><small>app/creators/[id]/page.tsx:20</small>"]
+  end
+  subgraph g1["components/board/BoardControls.tsx"]
+    n2["ReportButton<br/><small>components/board/BoardControls.tsx:38</small>"]
+  end
+  subgraph g2["components/creators/CreatorAvatar.tsx"]
+    n3["CreatorAvatar<br/><small>components/creators/CreatorAvatar.tsx:7</small>"]
+  end
+  subgraph g3["components/creators/CreatorCard.tsx"]
+    n4["DisciplineChips<br/><small>components/creators/CreatorCard.tsx:6</small>"]
+  end
+  subgraph g4["components/creators/RequestControls.tsx"]
+    n5["RequestForm<br/><small>components/creators/RequestControls.tsx:15</small>"]
+  end
+  subgraph g5["components/layout/MartletNav.tsx"]
+    n6["MartletNav<br/><small>components/layout/MartletNav.tsx:16</small>"]
+  end
+  subgraph g6["lib/creator-catalog.ts"]
+    n7["linkLabel<br/><small>lib/creator-catalog.ts:41</small>"]
+  end
+  subgraph g7["lib/creators.ts"]
+    n8["getCreator<br/><small>lib/creators.ts:105</small>"]
+    n9["isCreatorPreview<br/><small>lib/creators.ts:47</small>"]
+    n22["session<br/><small>lib/creators.ts:49</small>"]
+    n23["signed<br/><small>lib/creators.ts:58</small>"]
+    n24["toCreator<br/><small>lib/creators.ts:65</small>"]
+    n47["photoPath<br/><small>lib/creators.ts:39</small>"]
+    n48["filePath<br/><small>lib/creators.ts:45</small>"]
+    n49["nameOf<br/><small>lib/creators.ts:44</small>"]
+    n68["first<br/><small>lib/creators.ts:43</small>"]
+    n79["purgeMyDeadCreatorWorkFiles<br/><small>lib/creators.ts:235</small>"]
+  end
+  subgraph g8["app/board/actions.ts"]
+    n10["blockAction<br/><small>app/board/actions.ts:98</small>"]
+    n11["reportAction<br/><small>app/board/actions.ts:86</small>"]
+    n26["friendly<br/><small>app/board/actions.ts:17</small>"]
+  end
+  subgraph g9["components/map/popup-bird.ts"]
+    n12["birdColor<br/><small>components/map/popup-bird.ts:22</small>"]
+    n13["birdSvg<br/><small>components/map/popup-bird.ts:68</small>"]
+    n29["shade<br/><small>components/map/popup-bird.ts:29</small>"]
+    n53["shade.ch<br/><small>components/map/popup-bird.ts:31</small>"]
+  end
+  subgraph g10["components/auth/AuthStatus.tsx"]
+    n14["AuthStatus<br/><small>components/auth/AuthStatus.tsx:10</small>"]
+  end
+  subgraph g11["components/layout/AccountMenu.tsx"]
+    n15["AccountMenu<br/><small>components/layout/AccountMenu.tsx:28</small>"]
+    n32["AccountMenu.here<br/><small>components/layout/AccountMenu.tsx:48</small>"]
+  end
+  subgraph g12["components/layout/MartletNavLinks.tsx"]
+    n16["MartletNavLinks<br/><small>components/layout/MartletNavLinks.tsx:18</small>"]
+    n35["MartletNavLinks.current<br/><small>components/layout/MartletNavLinks.tsx:23</small>"]
+    n36["MartletNavLinks.tone<br/><small>components/layout/MartletNavLinks.tsx:24</small>"]
+  end
+  subgraph g13["components/layout/ThemeSwitch.tsx"]
+    n17["ThemeSwitch<br/><small>components/layout/ThemeSwitch.tsx:15</small>"]
+  end
+  subgraph g14["components/notifications/NotificationBell.tsx"]
+    n18["NotificationBell<br/><small>components/notifications/NotificationBell.tsx:12</small>"]
+  end
+  subgraph g15["lib/board.ts"]
+    n19["isModerator<br/><small>lib/board.ts:163</small>"]
+    n28["reportContent<br/><small>lib/board.ts:155</small>"]
+    n44["session<br/><small>lib/board.ts:37</small>"]
+    n52["rpcError<br/><small>lib/board.ts:105</small>"]
+  end
+  subgraph g16["lib/supabase/auth.ts"]
+    n20["getCurrentUser<br/><small>lib/supabase/auth.ts:21</small>"]
+    n51["requireUser<br/><small>lib/supabase/auth.ts:43</small>"]
+    n69["AuthRequiredError.constructor<br/><small>lib/supabase/auth.ts:11</small>"]
+  end
+  subgraph g17["lib/supabase/env.ts"]
+    n21["getDataMode<br/><small>lib/supabase/env.ts:16</small>"]
+    n45["getSupabaseConfig<br/><small>lib/supabase/env.ts:1</small>"]
+  end
+  subgraph g18["lib/mock-creators.ts"]
+    n25["getMockCreators<br/><small>lib/mock-creators.ts:13</small>"]
+    n50["sample<br/><small>lib/mock-creators.ts:6</small>"]
+  end
+  subgraph g19["lib/blocks.ts"]
+    n27["blockAuthor<br/><small>lib/blocks.ts:13</small>"]
+  end
+  subgraph g20["components/auth/SignOutButton.tsx"]
+    n30["SignOutButton<br/><small>components/auth/SignOutButton.tsx:4</small>"]
+  end
+  subgraph g21["components/achievements/useEarned.ts"]
+    n31["useEarned<br/><small>components/achievements/useEarned.ts:21</small>"]
+    n54["parse<br/><small>components/achievements/useEarned.ts:6</small>"]
+  end
+  subgraph g22["components/layout/useMenu.ts"]
+    n33["useMenu<br/><small>components/layout/useMenu.ts:10</small>"]
+  end
+  subgraph g23["lib/useColorMode.ts"]
+    n34["useModePreference<br/><small>lib/useColorMode.ts:79</small>"]
+    n38["useColorMode<br/><small>lib/useColorMode.ts:74</small>"]
+    n39["useCustomTheme<br/><small>lib/useColorMode.ts:108</small>"]
+    n40["useThemePreference<br/><small>lib/useColorMode.ts:91</small>"]
+    n56["emit<br/><small>lib/useColorMode.ts:56</small>"]
+    n57["resolve<br/><small>lib/useColorMode.ts:52</small>"]
+    n61["injectCustomCss<br/><small>lib/useColorMode.ts:39</small>"]
+    n75["darkQuery<br/><small>lib/useColorMode.ts:12</small>"]
+  end
+  subgraph g24["components/layout/MoreNavItem.tsx"]
+    n37["MoreNavItem<br/><small>components/layout/MoreNavItem.tsx:47</small>"]
+    n58["MoreNavItem.isCurrent<br/><small>components/layout/MoreNavItem.tsx:53</small>"]
+    n76["MoreNavItem.matches<br/><small>components/layout/MoreNavItem.tsx:52</small>"]
+  end
+  subgraph g25["components/meetups/PhotoPurge.tsx"]
+    n41["PhotoPurge<br/><small>components/meetups/PhotoPurge.tsx:16</small>"]
+  end
+  subgraph g26["lib/notifications.ts"]
+    n42["countUnreadNotifications<br/><small>lib/notifications.ts:70</small>"]
+    n43["materializeReminders<br/><small>lib/notifications.ts:107</small>"]
+    n66["databaseError<br/><small>lib/notifications.ts:47</small>"]
+    n67["notificationClient<br/><small>lib/notifications.ts:31</small>"]
+  end
+  subgraph g27["lib/supabase/server.ts"]
+    n46["createClient<br/><small>lib/supabase/server.ts:5</small>"]
+  end
+  subgraph g28["components/achievements/earn.ts"]
+    n55["earn<br/><small>components/achievements/earn.ts:45</small>"]
+    n72["announceAchievement<br/><small>components/achievements/earn.ts:71</small>"]
+    n73["readStore<br/><small>components/achievements/earn.ts:11</small>"]
+    n74["writeStore<br/><small>components/achievements/earn.ts:19</small>"]
+  end
+  subgraph g29["lib/custom-theme.ts"]
+    n59["buildCustomTheme<br/><small>lib/custom-theme.ts:128</small>"]
+    n60["customThemeCss<br/><small>lib/custom-theme.ts:147</small>"]
+    n77["buildCustomTheme.changed<br/><small>lib/custom-theme.ts:131</small>"]
+    n78["buildPalette<br/><small>lib/custom-theme.ts:94</small>"]
+  end
+  subgraph g30["app/creators/actions.ts"]
+    n62["purgeCreatorFilesAction<br/><small>app/creators/actions.ts:158</small>"]
+  end
+  subgraph g31["app/marketplace/actions.ts"]
+    n63["purgeListingPhotosAction<br/><small>app/marketplace/actions.ts:107</small>"]
+  end
+  subgraph g32["app/meetups/[id]/photo-actions.ts"]
+    n64["purgePhotosAction<br/><small>app/meetups/[id]/photo-actions.ts:37</small>"]
+  end
+  subgraph g33["components/trends/actions.ts"]
+    n65["purgeTrendImagesAction<br/><small>components/trends/actions.ts:49</small>"]
+  end
+  subgraph g34["lib/achievement-catalog.ts"]
+    n70["isAchievementId<br/><small>lib/achievement-catalog.ts:82</small>"]
+  end
+  subgraph g35["app/achievements/actions.ts"]
+    n71["earnAchievement<br/><small>app/achievements/actions.ts:7</small>"]
+  end
+  n0 --> n1
+  n0 --> n2
+  n0 --> n3
+  n0 --> n4
+  n0 --> n5
+  n0 --> n6
+  n0 --> n7
+  n0 --> n8
+  n0 --> n9
+  n2 --> n10
+  n2 --> n11
+  n3 --> n12
+  n3 --> n13
+  n6 --> n14
+  n6 --> n15
+  n6 --> n16
+  n6 --> n17
+  n6 --> n18
+  n6 --> n19
+  n6 --> n20
+  n6 --> n21
+  n8 --> n22
+  n8 --> n23
+  n8 --> n24
+  n8 --> n25
+  n8 --> n21
+  n9 --> n21
+  n10 --> n26
+  n10 --> n27
+  n11 --> n26
+  n11 --> n28
+  n13 --> n29
+  n14 --> n30
+  n14 --> n21
+  n15 --> n31
+  n15 --> n32
+  n15 --> n33
+  n15 --> n34
+  n16 --> n35
+  n16 --> n36
+  n16 --> n37
+  n17 --> n38
+  n17 --> n39
+  n17 --> n34
+  n17 --> n40
+  n18 --> n41
+  n18 --> n42
+  n18 --> n43
+  n18 --> n21
+  n19 --> n44
+  n20 --> n45
+  n20 --> n46
+  n21 --> n45
+  n22 --> n21
+  n22 --> n46
+  n23 --> n47
+  n24 --> n48
+  n24 --> n49
+  n24 --> n47
+  n25 --> n50
+  n27 --> n51
+  n27 --> n46
+  n28 --> n52
+  n28 --> n51
+  n28 --> n46
+  n29 --> n53
+  n31 --> n54
+  n34 --> n55
+  n34 --> n56
+  n34 --> n57
+  n37 --> n58
+  n37 --> n33
+  n39 --> n59
+  n39 --> n60
+  n39 --> n56
+  n39 --> n61
+  n40 --> n55
+  n40 --> n56
+  n41 --> n62
+  n41 --> n63
+  n41 --> n64
+  n41 --> n65
+  n42 --> n66
+  n42 --> n67
+  n42 --> n21
+  n43 --> n66
+  n43 --> n67
+  n43 --> n21
+  n44 --> n21
+  n44 --> n46
+  n46 --> n45
+  n49 --> n68
+  n51 --> n69
+  n51 --> n20
+  n54 --> n70
+  n55 --> n71
+  n55 --> n72
+  n55 --> n73
+  n55 --> n74
+  n55 --> n70
+  n57 --> n75
+  n58 --> n76
+  n59 --> n77
+  n59 --> n78
+  n62 --> n79
+  n67 --> n69
+  n67 --> n21
+  n67 --> n46
+  n71 --> n70
+  n79 --> n22
+  t0["+1 more"]:::faint
+  n63 -.- t0
+  t1["+1 more"]:::faint
+  n64 -.- t1
+  t2["+1 more"]:::faint
+  n65 -.- t2
+  t3["+1 more"]:::faint
+  n66 -.- t3
+  t4["+1 more"]:::faint
+  n67 -.- t4
+  t5["+1 more"]:::faint
+  n71 -.- t5
+  t6["+1 more"]:::faint
+  n77 -.- t6
+  t7["+6 more"]:::faint
+  n78 -.- t7
+  classDef faint fill:#eee,stroke:#bbb,color:#777

@@ -1,0 +1,77 @@
+flowchart LR
+  subgraph g0["app/play/blackjack/layout.tsx"]
+    n0["BlackjackLayout<br/><small>app/play/blackjack/layout.tsx:4</small>"]
+  end
+  subgraph g1["components/blackjack/TableChat.tsx"]
+    n1["TableChatDock<br/><small>components/blackjack/TableChat.tsx:58</small>"]
+    n3["TableChatDock.setOpen<br/><small>components/blackjack/TableChat.tsx:71</small>"]
+    n4["setChatEnabled<br/><small>components/blackjack/TableChat.tsx:28</small>"]
+    n5["time<br/><small>components/blackjack/TableChat.tsx:49</small>"]
+    n6["useChatEnabled<br/><small>components/blackjack/TableChat.tsx:25</small>"]
+  end
+  subgraph g2["app/play/blackjack/chat-actions.ts"]
+    n2["tableChatAction<br/><small>app/play/blackjack/chat-actions.ts:8</small>"]
+  end
+  subgraph g3["components/board/BoardControls.tsx"]
+    n7["ReportButton<br/><small>components/board/BoardControls.tsx:38</small>"]
+  end
+  subgraph g4["lib/supabase/client.ts"]
+    n8["createClient<br/><small>lib/supabase/client.ts:4</small>"]
+  end
+  subgraph g5["lib/blackjack-tables.ts"]
+    n9["getTableChat<br/><small>lib/blackjack-tables.ts:59</small>"]
+  end
+  subgraph g6["app/board/actions.ts"]
+    n10["blockAction<br/><small>app/board/actions.ts:98</small>"]
+    n11["reportAction<br/><small>app/board/actions.ts:86</small>"]
+    n15["friendly<br/><small>app/board/actions.ts:17</small>"]
+  end
+  subgraph g7["lib/supabase/env.ts"]
+    n12["getSupabaseConfig<br/><small>lib/supabase/env.ts:1</small>"]
+    n13["getDataMode<br/><small>lib/supabase/env.ts:16</small>"]
+  end
+  subgraph g8["lib/supabase/server.ts"]
+    n14["createClient<br/><small>lib/supabase/server.ts:5</small>"]
+  end
+  subgraph g9["lib/blocks.ts"]
+    n16["blockAuthor<br/><small>lib/blocks.ts:13</small>"]
+  end
+  subgraph g10["lib/board.ts"]
+    n17["reportContent<br/><small>lib/board.ts:155</small>"]
+    n19["rpcError<br/><small>lib/board.ts:105</small>"]
+  end
+  subgraph g11["lib/supabase/auth.ts"]
+    n18["requireUser<br/><small>lib/supabase/auth.ts:43</small>"]
+    n20["AuthRequiredError.constructor<br/><small>lib/supabase/auth.ts:11</small>"]
+    n21["getCurrentUser<br/><small>lib/supabase/auth.ts:21</small>"]
+  end
+  n0 --> n1
+  n1 --> n2
+  n1 --> n3
+  n1 --> n4
+  n1 --> n5
+  n1 --> n6
+  n1 --> n7
+  n1 --> n8
+  n2 --> n9
+  n7 --> n10
+  n7 --> n11
+  n8 --> n12
+  n9 --> n13
+  n9 --> n14
+  n10 --> n15
+  n10 --> n16
+  n11 --> n15
+  n11 --> n17
+  n13 --> n12
+  n14 --> n12
+  n16 --> n18
+  n16 --> n14
+  n17 --> n19
+  n17 --> n18
+  n17 --> n14
+  n18 --> n20
+  n18 --> n21
+  n21 --> n12
+  n21 --> n14
+  classDef faint fill:#eee,stroke:#bbb,color:#777

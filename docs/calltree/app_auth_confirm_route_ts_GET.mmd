@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph g0["app/auth/confirm/route.ts"]
+    n0["GET<br/><small>app/auth/confirm/route.ts:9</small>"]
+    n1["GET.fail<br/><small>app/auth/confirm/route.ts:18</small>"]
+    n2["GET.redirectTo<br/><small>app/auth/confirm/route.ts:12</small>"]
+  end
+  subgraph g1["lib/supabase/env.ts"]
+    n3["getSupabaseConfig<br/><small>lib/supabase/env.ts:1</small>"]
+  end
+  subgraph g2["lib/supabase/redirect.ts"]
+    n4["safeRedirectPath<br/><small>lib/supabase/redirect.ts:4</small>"]
+  end
+  subgraph g3["lib/supabase/server.ts"]
+    n5["createClient<br/><small>lib/supabase/server.ts:5</small>"]
+  end
+  n0 --> n1
+  n0 --> n2
+  n0 --> n3
+  n0 --> n4
+  n0 --> n5
+  n1 --> n2
+  n2 --> n4
+  n5 --> n3
+  classDef faint fill:#eee,stroke:#bbb,color:#777

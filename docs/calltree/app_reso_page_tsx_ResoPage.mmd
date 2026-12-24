@@ -1,0 +1,281 @@
+flowchart LR
+  subgraph g0["app/reso/page.tsx"]
+    n0["ResoPage<br/><small>app/reso/page.tsx:8</small>"]
+  end
+  subgraph g1["components/layout/MartletNav.tsx"]
+    n1["MartletNav<br/><small>components/layout/MartletNav.tsx:16</small>"]
+  end
+  subgraph g2["components/map/ResoMap.tsx"]
+    n2["ResoMap<br/><small>components/map/ResoMap.tsx:100</small>"]
+    n12["addResoLayers<br/><small>components/map/ResoMap.tsx:51</small>"]
+    n13["drawGuessLine<br/><small>components/map/ResoMap.tsx:82</small>"]
+    n14["popupContent<br/><small>components/map/ResoMap.tsx:21</small>"]
+    n38["point<br/><small>components/map/ResoMap.tsx:17</small>"]
+  end
+  subgraph g3["components/reso/MetroStatus.tsx"]
+    n3["MetroStatus<br/><small>components/reso/MetroStatus.tsx:9</small>"]
+    n19["label<br/><small>components/reso/MetroStatus.tsx:6</small>"]
+  end
+  subgraph g4["components/auth/AuthStatus.tsx"]
+    n4["AuthStatus<br/><small>components/auth/AuthStatus.tsx:10</small>"]
+  end
+  subgraph g5["components/layout/AccountMenu.tsx"]
+    n5["AccountMenu<br/><small>components/layout/AccountMenu.tsx:28</small>"]
+    n23["AccountMenu.here<br/><small>components/layout/AccountMenu.tsx:48</small>"]
+  end
+  subgraph g6["components/layout/MartletNavLinks.tsx"]
+    n6["MartletNavLinks<br/><small>components/layout/MartletNavLinks.tsx:18</small>"]
+    n26["MartletNavLinks.current<br/><small>components/layout/MartletNavLinks.tsx:23</small>"]
+    n27["MartletNavLinks.tone<br/><small>components/layout/MartletNavLinks.tsx:24</small>"]
+  end
+  subgraph g7["components/layout/ThemeSwitch.tsx"]
+    n7["ThemeSwitch<br/><small>components/layout/ThemeSwitch.tsx:15</small>"]
+  end
+  subgraph g8["components/notifications/NotificationBell.tsx"]
+    n8["NotificationBell<br/><small>components/notifications/NotificationBell.tsx:12</small>"]
+  end
+  subgraph g9["lib/board.ts"]
+    n9["isModerator<br/><small>lib/board.ts:163</small>"]
+    n35["session<br/><small>lib/board.ts:37</small>"]
+  end
+  subgraph g10["lib/supabase/auth.ts"]
+    n10["getCurrentUser<br/><small>lib/supabase/auth.ts:21</small>"]
+  end
+  subgraph g11["lib/supabase/env.ts"]
+    n11["getDataMode<br/><small>lib/supabase/env.ts:16</small>"]
+    n36["getSupabaseConfig<br/><small>lib/supabase/env.ts:1</small>"]
+  end
+  subgraph g12["components/map/map-config.ts"]
+    n15["createCampusMap<br/><small>components/map/map-config.ts:23</small>"]
+  end
+  subgraph g13["components/map/map-credit.ts"]
+    n16["collapseCredit<br/><small>components/map/map-credit.ts:8</small>"]
+    n42["collapseCredit.collapse<br/><small>components/map/map-credit.ts:9</small>"]
+  end
+  subgraph g14["components/map/map-mode.ts"]
+    n17["useMapColorMode<br/><small>components/map/map-mode.ts:23</small>"]
+    n39["initialMapStyle<br/><small>components/map/map-mode.ts:14</small>"]
+    n40["trackMapStyle<br/><small>components/map/map-mode.ts:17</small>"]
+    n59["domMode<br/><small>components/map/map-mode.ts:11</small>"]
+  end
+  subgraph g15["lib/reso.ts"]
+    n18["connectionsFor<br/><small>lib/reso.ts:34</small>"]
+  end
+  subgraph g16["lib/stm.ts"]
+    n20["getMetroStatus<br/><small>lib/stm.ts:68</small>"]
+    n44["parseMetroStatus<br/><small>lib/stm.ts:32</small>"]
+    n62["arr<br/><small>lib/stm.ts:18</small>"]
+    n63["num<br/><small>lib/stm.ts:19</small>"]
+    n64["rec<br/><small>lib/stm.ts:17</small>"]
+    n65["text<br/><small>lib/stm.ts:26</small>"]
+  end
+  subgraph g17["components/auth/SignOutButton.tsx"]
+    n21["SignOutButton<br/><small>components/auth/SignOutButton.tsx:4</small>"]
+  end
+  subgraph g18["components/achievements/useEarned.ts"]
+    n22["useEarned<br/><small>components/achievements/useEarned.ts:21</small>"]
+    n45["parse<br/><small>components/achievements/useEarned.ts:6</small>"]
+  end
+  subgraph g19["components/layout/useMenu.ts"]
+    n24["useMenu<br/><small>components/layout/useMenu.ts:10</small>"]
+  end
+  subgraph g20["lib/useColorMode.ts"]
+    n25["useModePreference<br/><small>lib/useColorMode.ts:79</small>"]
+    n29["useColorMode<br/><small>lib/useColorMode.ts:74</small>"]
+    n30["useCustomTheme<br/><small>lib/useColorMode.ts:108</small>"]
+    n31["useThemePreference<br/><small>lib/useColorMode.ts:91</small>"]
+    n47["emit<br/><small>lib/useColorMode.ts:56</small>"]
+    n48["resolve<br/><small>lib/useColorMode.ts:52</small>"]
+    n52["injectCustomCss<br/><small>lib/useColorMode.ts:39</small>"]
+    n71["darkQuery<br/><small>lib/useColorMode.ts:12</small>"]
+  end
+  subgraph g21["components/layout/MoreNavItem.tsx"]
+    n28["MoreNavItem<br/><small>components/layout/MoreNavItem.tsx:47</small>"]
+    n49["MoreNavItem.isCurrent<br/><small>components/layout/MoreNavItem.tsx:53</small>"]
+    n72["MoreNavItem.matches<br/><small>components/layout/MoreNavItem.tsx:52</small>"]
+  end
+  subgraph g22["components/meetups/PhotoPurge.tsx"]
+    n32["PhotoPurge<br/><small>components/meetups/PhotoPurge.tsx:16</small>"]
+  end
+  subgraph g23["lib/notifications.ts"]
+    n33["countUnreadNotifications<br/><small>lib/notifications.ts:70</small>"]
+    n34["materializeReminders<br/><small>lib/notifications.ts:107</small>"]
+    n57["databaseError<br/><small>lib/notifications.ts:47</small>"]
+    n58["notificationClient<br/><small>lib/notifications.ts:31</small>"]
+    n79["diagnostic<br/><small>lib/notifications.ts:41</small>"]
+  end
+  subgraph g24["lib/supabase/server.ts"]
+    n37["createClient<br/><small>lib/supabase/server.ts:5</small>"]
+  end
+  subgraph g25["components/map/mcgill-buildings.ts"]
+    n41["showMcgillBuildings<br/><small>components/map/mcgill-buildings.ts:18</small>"]
+    n61["showMcgillBuildings.add<br/><small>components/map/mcgill-buildings.ts:19</small>"]
+  end
+  subgraph g26["components/map/map-style.ts"]
+    n43["styleForMode<br/><small>components/map/map-style.ts:18</small>"]
+  end
+  subgraph g27["components/achievements/earn.ts"]
+    n46["earn<br/><small>components/achievements/earn.ts:45</small>"]
+    n68["announceAchievement<br/><small>components/achievements/earn.ts:71</small>"]
+    n69["readStore<br/><small>components/achievements/earn.ts:11</small>"]
+    n70["writeStore<br/><small>components/achievements/earn.ts:19</small>"]
+  end
+  subgraph g28["lib/custom-theme.ts"]
+    n50["buildCustomTheme<br/><small>lib/custom-theme.ts:128</small>"]
+    n51["customThemeCss<br/><small>lib/custom-theme.ts:147</small>"]
+    n73["buildCustomTheme.changed<br/><small>lib/custom-theme.ts:131</small>"]
+    n74["buildPalette<br/><small>lib/custom-theme.ts:94</small>"]
+  end
+  subgraph g29["app/creators/actions.ts"]
+    n53["purgeCreatorFilesAction<br/><small>app/creators/actions.ts:158</small>"]
+  end
+  subgraph g30["app/marketplace/actions.ts"]
+    n54["purgeListingPhotosAction<br/><small>app/marketplace/actions.ts:107</small>"]
+  end
+  subgraph g31["app/meetups/[id]/photo-actions.ts"]
+    n55["purgePhotosAction<br/><small>app/meetups/[id]/photo-actions.ts:37</small>"]
+  end
+  subgraph g32["components/trends/actions.ts"]
+    n56["purgeTrendImagesAction<br/><small>components/trends/actions.ts:49</small>"]
+  end
+  subgraph g33["components/map/dark-buildings.ts"]
+    n60["enhanceDarkBuildings<br/><small>components/map/dark-buildings.ts:10</small>"]
+  end
+  subgraph g34["lib/achievement-catalog.ts"]
+    n66["isAchievementId<br/><small>lib/achievement-catalog.ts:82</small>"]
+  end
+  subgraph g35["app/achievements/actions.ts"]
+    n67["earnAchievement<br/><small>app/achievements/actions.ts:7</small>"]
+  end
+  subgraph g36["lib/creators.ts"]
+    n75["purgeMyDeadCreatorWorkFiles<br/><small>lib/creators.ts:235</small>"]
+  end
+  subgraph g37["lib/marketplace.ts"]
+    n76["purgeMyDeadListingPhotos<br/><small>lib/marketplace.ts:166</small>"]
+  end
+  subgraph g38["lib/meetup-photos.ts"]
+    n77["purgeMyDeadMeetupPhotos<br/><small>lib/meetup-photos.ts:111</small>"]
+  end
+  subgraph g39["lib/trends.ts"]
+    n78["purgeMyDeadTrendImages<br/><small>lib/trends.ts:128</small>"]
+  end
+  n0 --> n1
+  n0 --> n2
+  n0 --> n3
+  n1 --> n4
+  n1 --> n5
+  n1 --> n6
+  n1 --> n7
+  n1 --> n8
+  n1 --> n9
+  n1 --> n10
+  n1 --> n11
+  n2 --> n12
+  n2 --> n13
+  n2 --> n14
+  n2 --> n15
+  n2 --> n16
+  n2 --> n17
+  n2 --> n18
+  n3 --> n19
+  n3 --> n20
+  n4 --> n21
+  n4 --> n11
+  n5 --> n22
+  n5 --> n23
+  n5 --> n24
+  n5 --> n25
+  n6 --> n26
+  n6 --> n27
+  n6 --> n28
+  n7 --> n29
+  n7 --> n30
+  n7 --> n25
+  n7 --> n31
+  n8 --> n32
+  n8 --> n33
+  n8 --> n34
+  n8 --> n11
+  n9 --> n35
+  n10 --> n36
+  n10 --> n37
+  n11 --> n36
+  n12 --> n38
+  n15 --> n39
+  n15 --> n40
+  n15 --> n41
+  n16 --> n42
+  n17 --> n43
+  n17 --> n29
+  n20 --> n44
+  n22 --> n45
+  n25 --> n46
+  n25 --> n47
+  n25 --> n48
+  n28 --> n49
+  n28 --> n24
+  n30 --> n50
+  n30 --> n51
+  n30 --> n47
+  n30 --> n52
+  n31 --> n46
+  n31 --> n47
+  n32 --> n53
+  n32 --> n54
+  n32 --> n55
+  n32 --> n56
+  n33 --> n57
+  n33 --> n58
+  n33 --> n11
+  n34 --> n57
+  n34 --> n58
+  n34 --> n11
+  n35 --> n11
+  n35 --> n37
+  n37 --> n36
+  n39 --> n59
+  n39 --> n43
+  n40 --> n60
+  n41 --> n61
+  n44 --> n62
+  n44 --> n63
+  n44 --> n64
+  n44 --> n65
+  n45 --> n66
+  n46 --> n67
+  n46 --> n68
+  n46 --> n69
+  n46 --> n70
+  n46 --> n66
+  n48 --> n71
+  n49 --> n72
+  n50 --> n73
+  n50 --> n74
+  n53 --> n75
+  n54 --> n76
+  n55 --> n77
+  n56 --> n78
+  n57 --> n79
+  n58 --> n11
+  n58 --> n37
+  n65 --> n62
+  n67 --> n66
+  n78 --> n11
+  n78 --> n37
+  t0["+2 more"]:::faint
+  n58 -.- t0
+  t1["+1 more"]:::faint
+  n65 -.- t1
+  t2["+1 more"]:::faint
+  n67 -.- t2
+  t3["+1 more"]:::faint
+  n73 -.- t3
+  t4["+6 more"]:::faint
+  n74 -.- t4
+  t5["+1 more"]:::faint
+  n75 -.- t5
+  t6["+1 more"]:::faint
+  n76 -.- t6
+  t7["+1 more"]:::faint
+  n77 -.- t7
+  classDef faint fill:#eee,stroke:#bbb,color:#777

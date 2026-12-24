@@ -1,0 +1,329 @@
+flowchart LR
+  subgraph g0["app/meetups/new/page.tsx"]
+    n0["CreateMeetupPage<br/><small>app/meetups/new/page.tsx:15</small>"]
+  end
+  subgraph g1["components/forms/MeetupForm.tsx"]
+    n1["MeetupForm<br/><small>components/forms/MeetupForm.tsx:45</small>"]
+    n13["FieldError<br/><small>components/forms/MeetupForm.tsx:27</small>"]
+    n14["MeetupForm.fieldErrorProps<br/><small>components/forms/MeetupForm.tsx:90</small>"]
+  end
+  subgraph g2["components/forms/meetup-viewer.ts"]
+    n2["getMeetupViewer<br/><small>components/forms/meetup-viewer.ts:5</small>"]
+  end
+  subgraph g3["components/layout/MartletNav.tsx"]
+    n3["MartletNav<br/><small>components/layout/MartletNav.tsx:16</small>"]
+  end
+  subgraph g4["lib/courses.ts"]
+    n4["listMyCourses<br/><small>lib/courses.ts:44</small>"]
+  end
+  subgraph g5["lib/groups.ts"]
+    n5["listGroups<br/><small>lib/groups.ts:61</small>"]
+    n31["client<br/><small>lib/groups.ts:40</small>"]
+    n32["myRoles<br/><small>lib/groups.ts:54</small>"]
+    n33["toGroup<br/><small>lib/groups.ts:27</small>"]
+  end
+  subgraph g6["lib/places.ts"]
+    n6["listPlaces<br/><small>lib/places.ts:42</small>"]
+    n35["client<br/><small>lib/places.ts:35</small>"]
+  end
+  subgraph g7["lib/supabase/env.ts"]
+    n7["getDataMode<br/><small>lib/supabase/env.ts:16</small>"]
+    n21["getSupabaseConfig<br/><small>lib/supabase/env.ts:1</small>"]
+  end
+  subgraph g8["components/courses/MeetupCoursePicker.tsx"]
+    n8["MeetupCoursePicker<br/><small>components/courses/MeetupCoursePicker.tsx:12</small>"]
+  end
+  subgraph g9["components/forms/GooglePlaceSearch.tsx"]
+    n9["GooglePlaceSearch<br/><small>components/forms/GooglePlaceSearch.tsx:9</small>"]
+  end
+  subgraph g10["components/forms/LocationPickerMap.tsx"]
+    n10["LocationPickerMap<br/><small>components/forms/LocationPickerMap.tsx:30</small>"]
+    n40["LocationPickerMap.add<br/><small>components/forms/LocationPickerMap.tsx:42</small>"]
+    n41["highlight<br/><small>components/forms/LocationPickerMap.tsx:14</small>"]
+  end
+  subgraph g11["components/forms/LocationPreview.tsx"]
+    n11["LocationPreview<br/><small>components/forms/LocationPreview.tsx:56</small>"]
+    n45["LocationPhoto<br/><small>components/forms/LocationPreview.tsx:11</small>"]
+  end
+  subgraph g12["components/forms/MeetupCategoryPicker.tsx"]
+    n12["MeetupCategoryPicker<br/><small>components/forms/MeetupCategoryPicker.tsx:18</small>"]
+  end
+  subgraph g13["components/forms/useFutureLocalTime.ts"]
+    n15["useFutureLocalTime<br/><small>components/forms/useFutureLocalTime.ts:6</small>"]
+  end
+  subgraph g14["components/map/MeetupLocationMap.tsx"]
+    n16["MeetupLocationMap<br/><small>components/map/MeetupLocationMap.tsx:32</small>"]
+    n46["MapLibreLocationMap<br/><small>components/map/MeetupLocationMap.tsx:36</small>"]
+  end
+  subgraph g15["lib/local-date-time.ts"]
+    n17["formatLocalMinute<br/><small>lib/local-date-time.ts:3</small>"]
+  end
+  subgraph g16["lib/locations.ts"]
+    n18["getCampusLocation<br/><small>lib/locations.ts:28</small>"]
+  end
+  subgraph g17["lib/meetup-form.ts"]
+    n19["placeIdOf<br/><small>lib/meetup-form.ts:13</small>"]
+  end
+  subgraph g18["lib/meetup-window.ts"]
+    n20["formatDuration<br/><small>lib/meetup-window.ts:25</small>"]
+  end
+  subgraph g19["lib/supabase/server.ts"]
+    n22["createClient<br/><small>lib/supabase/server.ts:5</small>"]
+  end
+  subgraph g20["components/auth/AuthStatus.tsx"]
+    n23["AuthStatus<br/><small>components/auth/AuthStatus.tsx:10</small>"]
+  end
+  subgraph g21["components/layout/AccountMenu.tsx"]
+    n24["AccountMenu<br/><small>components/layout/AccountMenu.tsx:28</small>"]
+    n49["AccountMenu.here<br/><small>components/layout/AccountMenu.tsx:48</small>"]
+  end
+  subgraph g22["components/layout/MartletNavLinks.tsx"]
+    n25["MartletNavLinks<br/><small>components/layout/MartletNavLinks.tsx:18</small>"]
+    n52["MartletNavLinks.current<br/><small>components/layout/MartletNavLinks.tsx:23</small>"]
+    n53["MartletNavLinks.tone<br/><small>components/layout/MartletNavLinks.tsx:24</small>"]
+  end
+  subgraph g23["components/layout/ThemeSwitch.tsx"]
+    n26["ThemeSwitch<br/><small>components/layout/ThemeSwitch.tsx:15</small>"]
+  end
+  subgraph g24["components/notifications/NotificationBell.tsx"]
+    n27["NotificationBell<br/><small>components/notifications/NotificationBell.tsx:12</small>"]
+  end
+  subgraph g25["lib/board.ts"]
+    n28["isModerator<br/><small>lib/board.ts:163</small>"]
+    n61["session<br/><small>lib/board.ts:37</small>"]
+  end
+  subgraph g26["lib/supabase/auth.ts"]
+    n29["getCurrentUser<br/><small>lib/supabase/auth.ts:21</small>"]
+    n30["requireUser<br/><small>lib/supabase/auth.ts:43</small>"]
+    n62["AuthRequiredError.constructor<br/><small>lib/supabase/auth.ts:11</small>"]
+  end
+  subgraph g27["lib/place-kinds.ts"]
+    n34["isPlaceKind<br/><small>lib/place-kinds.ts:14</small>"]
+  end
+  subgraph g28["components/courses/CourseSearch.tsx"]
+    n36["CourseSearch<br/><small>components/courses/CourseSearch.tsx:17</small>"]
+    n64["CourseSearch.changeQuery<br/><small>components/courses/CourseSearch.tsx:41</small>"]
+    n65["CourseSearch.pick<br/><small>components/courses/CourseSearch.tsx:51</small>"]
+  end
+  subgraph g29["components/map/GoogleLocationMap.tsx"]
+    n37["GoogleLocationMap<br/><small>components/map/GoogleLocationMap.tsx:9</small>"]
+    n67["GoogleLocationMap.stop<br/><small>components/map/GoogleLocationMap.tsx:94</small>"]
+  end
+  subgraph g30["lib/google-maps.ts"]
+    n38["loadGoogleLibrary<br/><small>lib/google-maps.ts:11</small>"]
+  end
+  subgraph g31["components/achievements/earn.ts"]
+    n39["earn<br/><small>components/achievements/earn.ts:45</small>"]
+    n70["announceAchievement<br/><small>components/achievements/earn.ts:71</small>"]
+    n71["readStore<br/><small>components/achievements/earn.ts:11</small>"]
+    n72["writeStore<br/><small>components/achievements/earn.ts:19</small>"]
+  end
+  subgraph g32["components/map/map-config.ts"]
+    n42["createCampusMap<br/><small>components/map/map-config.ts:23</small>"]
+  end
+  subgraph g33["components/map/pixel-markers.ts"]
+    n43["campusMarker<br/><small>components/map/pixel-markers.ts:28</small>"]
+    n44["placeMarker<br/><small>components/map/pixel-markers.ts:24</small>"]
+    n77["element<br/><small>components/map/pixel-markers.ts:13</small>"]
+  end
+  subgraph g34["components/auth/SignOutButton.tsx"]
+    n47["SignOutButton<br/><small>components/auth/SignOutButton.tsx:4</small>"]
+  end
+  subgraph g35["components/achievements/useEarned.ts"]
+    n48["useEarned<br/><small>components/achievements/useEarned.ts:21</small>"]
+  end
+  subgraph g36["components/layout/useMenu.ts"]
+    n50["useMenu<br/><small>components/layout/useMenu.ts:10</small>"]
+  end
+  subgraph g37["lib/useColorMode.ts"]
+    n51["useModePreference<br/><small>lib/useColorMode.ts:79</small>"]
+    n55["useColorMode<br/><small>lib/useColorMode.ts:74</small>"]
+    n56["useCustomTheme<br/><small>lib/useColorMode.ts:108</small>"]
+    n57["useThemePreference<br/><small>lib/useColorMode.ts:91</small>"]
+  end
+  subgraph g38["components/layout/MoreNavItem.tsx"]
+    n54["MoreNavItem<br/><small>components/layout/MoreNavItem.tsx:47</small>"]
+  end
+  subgraph g39["components/meetups/PhotoPurge.tsx"]
+    n58["PhotoPurge<br/><small>components/meetups/PhotoPurge.tsx:16</small>"]
+  end
+  subgraph g40["lib/notifications.ts"]
+    n59["countUnreadNotifications<br/><small>lib/notifications.ts:70</small>"]
+    n60["materializeReminders<br/><small>lib/notifications.ts:107</small>"]
+  end
+  subgraph g41["app/profile/course-actions.ts"]
+    n63["findCourses<br/><small>app/profile/course-actions.ts:10</small>"]
+  end
+  subgraph g42["lib/course-codes.ts"]
+    n66["normalizeCourseQuery<br/><small>lib/course-codes.ts:19</small>"]
+  end
+  subgraph g43["components/map/ShowMeAndPlaceButton.tsx"]
+    n68["ShowMeAndPlaceButton<br/><small>components/map/ShowMeAndPlaceButton.tsx:23</small>"]
+  end
+  subgraph g44["app/achievements/actions.ts"]
+    n69["earnAchievement<br/><small>app/achievements/actions.ts:7</small>"]
+  end
+  subgraph g45["lib/achievement-catalog.ts"]
+    n73["isAchievementId<br/><small>lib/achievement-catalog.ts:82</small>"]
+  end
+  subgraph g46["components/map/map-mode.ts"]
+    n74["initialMapStyle<br/><small>components/map/map-mode.ts:14</small>"]
+    n75["trackMapStyle<br/><small>components/map/map-mode.ts:17</small>"]
+  end
+  subgraph g47["components/map/mcgill-buildings.ts"]
+    n76["showMcgillBuildings<br/><small>components/map/mcgill-buildings.ts:18</small>"]
+  end
+  subgraph g48["lib/pixel/pins.ts"]
+    n78["campusPinSprite<br/><small>lib/pixel/pins.ts:66</small>"]
+    n79["placePinSprite<br/><small>lib/pixel/pins.ts:53</small>"]
+  end
+  n0 --> n1
+  n0 --> n2
+  n0 --> n3
+  n0 --> n4
+  n0 --> n5
+  n0 --> n6
+  n0 --> n7
+  n1 --> n8
+  n1 --> n9
+  n1 --> n10
+  n1 --> n11
+  n1 --> n12
+  n1 --> n13
+  n1 --> n14
+  n1 --> n15
+  n1 --> n16
+  n1 --> n17
+  n1 --> n18
+  n1 --> n19
+  n1 --> n20
+  n2 --> n21
+  n2 --> n22
+  n3 --> n23
+  n3 --> n24
+  n3 --> n25
+  n3 --> n26
+  n3 --> n27
+  n3 --> n28
+  n3 --> n29
+  n3 --> n7
+  n4 --> n30
+  n4 --> n7
+  n4 --> n22
+  n5 --> n31
+  n5 --> n32
+  n5 --> n33
+  n5 --> n7
+  n6 --> n34
+  n6 --> n35
+  n6 --> n7
+  n7 --> n21
+  n8 --> n36
+  n9 --> n37
+  n9 --> n38
+  n10 --> n39
+  n10 --> n40
+  n10 --> n41
+  n10 --> n42
+  n10 --> n43
+  n10 --> n44
+  n11 --> n45
+  n11 --> n16
+  n16 --> n37
+  n16 --> n46
+  n22 --> n21
+  n23 --> n47
+  n23 --> n7
+  n24 --> n48
+  n24 --> n49
+  n24 --> n50
+  n24 --> n51
+  n25 --> n52
+  n25 --> n53
+  n25 --> n54
+  n26 --> n55
+  n26 --> n56
+  n26 --> n51
+  n26 --> n57
+  n27 --> n58
+  n27 --> n59
+  n27 --> n60
+  n27 --> n7
+  n28 --> n61
+  n29 --> n21
+  n29 --> n22
+  n30 --> n62
+  n30 --> n29
+  n31 --> n22
+  n35 --> n22
+  n36 --> n63
+  n36 --> n64
+  n36 --> n65
+  n36 --> n66
+  n37 --> n67
+  n37 --> n68
+  n37 --> n38
+  n39 --> n69
+  n39 --> n70
+  n39 --> n71
+  n39 --> n72
+  n39 --> n73
+  n42 --> n74
+  n42 --> n75
+  n42 --> n76
+  n43 --> n77
+  n43 --> n78
+  n44 --> n77
+  n44 --> n79
+  n46 --> n68
+  n46 --> n74
+  n46 --> n75
+  n46 --> n76
+  n46 --> n44
+  n51 --> n39
+  n54 --> n50
+  n57 --> n39
+  n59 --> n7
+  n60 --> n7
+  n61 --> n7
+  n61 --> n22
+  n64 --> n66
+  n65 --> n64
+  n69 --> n73
+  t0["+7 more"]:::faint
+  n46 -.- t0
+  t1["+1 more"]:::faint
+  n48 -.- t1
+  t2["+2 more"]:::faint
+  n51 -.- t2
+  t3["+1 more"]:::faint
+  n54 -.- t3
+  t4["+4 more"]:::faint
+  n56 -.- t4
+  t5["+1 more"]:::faint
+  n57 -.- t5
+  t6["+4 more"]:::faint
+  n58 -.- t6
+  t7["+2 more"]:::faint
+  n59 -.- t7
+  t8["+2 more"]:::faint
+  n60 -.- t8
+  t9["+1 more"]:::faint
+  n63 -.- t9
+  t10["+1 more"]:::faint
+  n68 -.- t10
+  t11["+1 more"]:::faint
+  n69 -.- t11
+  t12["+2 more"]:::faint
+  n74 -.- t12
+  t13["+1 more"]:::faint
+  n75 -.- t13
+  t14["+1 more"]:::faint
+  n76 -.- t14
+  t15["+1 more"]:::faint
+  n77 -.- t15
+  t16["+1 more"]:::faint
+  n78 -.- t16
+  t17["+1 more"]:::faint
+  n79 -.- t17
+  classDef faint fill:#eee,stroke:#bbb,color:#777
